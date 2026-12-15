@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1E2229">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex,nofollow">
+<title>專屬購屋看板</title>
+<style>
+:root{--ink:#1E2229;--ink2:#272C34;--ink3:#323843;--gold:#C59B6D;--gold2:#E4C9A0;--gold3:#A87F53;--paper:#FAF8F5;--paper2:#F3EEE6;--text:#2A2824;--muted:#7C7469;--line:rgba(197,155,109,.32);--ok:#5E8B6E;--warn:#B5653F;
+--sans:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei","Heiti TC","Source Han Sans TC",system-ui,sans-serif;
+--serif:"Noto Serif TC","Noto Serif CJK TC","Songti TC","Source Han Serif TC","PMingLiU",var(--sans);
+--r:18px;--rs:12px;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0;overflow-x:hidden;max-width:100%}
+body{font-family:var(--sans);font-size:17px;line-height:1.6;color:var(--paper);background:var(--ink);min-height:100vh;
+background-image:radial-gradient(1200px 600px at 85% -10%,rgba(197,155,109,.16),transparent 60%),radial-gradient(900px 500px at -10% 30%,rgba(197,155,109,.07),transparent 60%),linear-gradient(180deg,#1E2229 0%,#1A1D23 100%);background-attachment:fixed;
+padding:calc(var(--sat)) var(--sar) calc(var(--sab) + 24px) var(--sal)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+.wrap{width:100%;max-width:600px;margin:0 auto;padding:0 16px}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.tag-ex{display:inline-block;font-size:.72em;letter-spacing:.08em;color:var(--ink);background:linear-gradient(135deg,var(--gold2),var(--gold));border-radius:999px;padding:1px 9px;font-weight:700;vertical-align:middle}
+/* banner */
+.demo-banner{position:relative;margin:12px 0 0;border-radius:var(--rs);padding:12px 14px;background:linear-gradient(135deg,rgba(197,155,109,.22),rgba(197,155,109,.08));border:1px solid rgba(197,155,109,.55);color:var(--gold2);font-size:15px;line-height:1.5}
+.demo-banner b{color:#fff;font-size:16px;letter-spacing:.06em}
+.demo-banner a{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;padding:0 14px;border-radius:10px;background:rgba(30,34,41,.6);border:1px solid var(--line);text-decoration:none;color:var(--gold2);font-weight:600}
+/* header */
+.top{padding:22px 0 14px;display:flex;align-items:center;gap:12px}
+.mark{flex:0 0 44px;height:44px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#2B313A,#1B1F25);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.mark svg{width:24px;height:24px}
+.top .eyebrow{font-size:11px;letter-spacing:.32em;color:var(--gold);font-weight:600}
+.top h1{margin:0;font-family:var(--serif);font-size:21px;font-weight:600;letter-spacing:.04em;line-height:1.35;color:#fff;word-break:break-word}
+/* overview */
+.ov{position:relative;overflow:hidden;border-radius:22px;padding:22px 20px 20px;background:linear-gradient(155deg,#2D333C 0%,#22262E 45%,#1B1E24 100%);border:1px solid rgba(197,155,109,.38);box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.07)}
+.ov::before{content:"";position:absolute;inset:-40% -60% auto auto;width:120%;height:120%;background:radial-gradient(closest-side,rgba(228,201,160,.18),transparent);pointer-events:none}
+.ov::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,240,215,.07),transparent);transform:skewX(-18deg);animation:sheen 7s ease-in-out 1.2s infinite;pointer-events:none}
+@keyframes sheen{0%{left:-60%}35%,100%{left:130%}}
+.ov .hello{font-size:15px;color:var(--gold2);letter-spacing:.06em}
+.ov .who{font-family:var(--serif);font-size:24px;color:#fff;font-weight:600;margin:2px 0 12px;word-break:break-word}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:4px 12px;border-radius:999px;background:rgba(250,248,245,.06);border:1px solid rgba(250,248,245,.12);font-size:14.5px;color:#EDE6DC;max-width:100%;word-break:break-word}
+.chip i{font-style:normal;color:var(--gold);font-size:12px;letter-spacing:.12em}
+.price-l{font-size:13px;letter-spacing:.24em;color:var(--gold)}
+.price{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:2px 0 2px}
+.price .big{font-family:var(--serif);font-size:44px;line-height:1.1;font-weight:600;background:linear-gradient(180deg,#F3DFBF 0%,#D6B07F 55%,#B88B5B 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.price .u{font-size:20px;color:var(--gold2)}
+.price-nt{font-size:14px;color:#B9B0A4}
+.split{margin-top:16px;padding-top:16px;border-top:1px solid rgba(197,155,109,.22)}
+.bar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.06);margin:4px 0 14px}
+.bar span:first-child{background:linear-gradient(90deg,#E4C9A0,#C59B6D)}
+.bar span:last-child{background:linear-gradient(90deg,#5B6370,#424954)}
+.kv2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kv2 .k{font-size:13px;color:#B9B0A4;display:flex;align-items:center;gap:6px}
+.kv2 .k .dot{width:9px;height:9px;border-radius:50%}
+.kv2 .v{font-size:22px;font-weight:700;color:#fff;line-height:1.3}
+.kv2 .v small{font-size:13px;font-weight:600;color:var(--gold2);margin-left:4px}
+.kv2 .s{font-size:13px;color:#9E968B}
+/* advisor */
+.adv{margin-top:14px;border-radius:var(--r);padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;color:var(--text);background:linear-gradient(160deg,#FFFDFA,#F4EFE7);border:1px solid rgba(197,155,109,.4);box-shadow:0 10px 26px rgba(0,0,0,.22)}
+.avatar{flex:0 0 52px;height:52px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:22px;color:#fff;background:linear-gradient(145deg,#D9B88C,#A87F53);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.adv .meta{flex:1 1 150px;min-width:0}
+.adv .role{font-size:12px;letter-spacing:.22em;color:var(--gold3)}
+.adv .nm{font-family:var(--serif);font-size:19px;font-weight:600;word-break:break-word}
+.adv .btns{display:flex;gap:8px;flex:1 1 100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid transparent;font-weight:600;font-size:16px;text-decoration:none;cursor:pointer;transition:transform .15s ease,box-shadow .2s ease,background .2s}
+.btn:active{transform:scale(.98)}
+.btn svg{width:18px;height:18px;flex:0 0 auto}
+.btn-gold{color:var(--ink);background:linear-gradient(180deg,#E8CFA7,#C59B6D);box-shadow:0 6px 16px rgba(197,155,109,.35),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn-ink{color:var(--paper);background:linear-gradient(180deg,#2E343D,#1E2229)}
+.btn-line{color:#fff;background:linear-gradient(180deg,#2BC86A,#06A84F)}
+.btn-ghost{color:var(--gold3);background:transparent;border-color:rgba(197,155,109,.5)}
+.adv .btns .btn{flex:1 1 0;min-width:0;padding:0 10px}
+/* nav */
+.nav{position:sticky;top:0;z-index:20;margin:22px -16px 0;padding:10px 16px 10px;padding-top:calc(10px + var(--sat));background:linear-gradient(180deg,rgba(30,34,41,.97),rgba(30,34,41,.9));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid rgba(197,155,109,.18)}
+.nav-in{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:rgba(255,255,255,.04);border:1px solid rgba(197,155,109,.22);border-radius:16px;padding:5px}
+.tab{position:relative;min-height:58px;border:0;border-radius:12px;background:transparent;color:#C9C1B5;cursor:pointer;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;transition:background .25s ease,color .25s ease}
+.tab .n{font-size:10.5px;letter-spacing:.14em;color:var(--gold);font-weight:700}
+.tab .t{font-size:14.5px;font-weight:600;margin-top:3px;white-space:nowrap}
+.tab .pd{position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.18)}
+.tab .pd.done{background:#7FC497;box-shadow:0 0 0 3px rgba(127,196,151,.18)}
+.tab[aria-selected=true]{background:linear-gradient(180deg,#EDD5AE,#C59B6D);color:var(--ink);box-shadow:0 6px 14px rgba(197,155,109,.3),inset 0 1px 0 rgba(255,255,255,.55)}
+.tab[aria-selected=true] .n{color:#5A4127}
+/* panels */
+.panel{padding-top:18px}
+.panel.enter{animation:rise .42s cubic-bezier(.2,.7,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sec-h{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:6px 2px 12px}
+.sec-h .e{font-size:11.5px;letter-spacing:.3em;color:var(--gold);font-weight:700}
+.sec-h h2{margin:2px 0 0;font-family:var(--serif);font-size:23px;color:#fff;font-weight:600;letter-spacing:.04em}
+.sec-h .prog{font-size:13px;color:#B9B0A4;white-space:nowrap}
+.card{position:relative;color:var(--text);border-radius:var(--r);padding:18px 16px;margin-bottom:14px;background:linear-gradient(170deg,#FFFEFB 0%,#FAF8F5 40%,#F3EEE6 100%);border:1px solid rgba(197,155,109,.3);box-shadow:0 12px 28px rgba(0,0,0,.25),inset 0 1px 0 #fff}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .5 0 0 0 0 .4 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+.card>*{position:relative}
+.card h3{margin:0 0 4px;font-family:var(--serif);font-size:19px;font-weight:600;color:var(--ink);letter-spacing:.03em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h3 .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(145deg,#F1E2CB,#E2C8A2);color:#7A5631;flex:0 0 auto}
+.card h3 .ic svg{width:17px;height:17px}
+.card .sub{font-size:14.5px;color:var(--muted);margin:0 0 12px}
+.card p{margin:8px 0}
+.card ul.dots{margin:6px 0 0;padding-left:1.15em}
+.card ul.dots li{margin:5px 0}
+.card ul.dots li::marker{color:var(--gold)}
+.hl{border-radius:16px;padding:16px;background:linear-gradient(150deg,#262B33,#1E2229);color:var(--paper);border:1px solid rgba(197,155,109,.45);margin:10px 0 4px}
+.hl .l{font-size:13px;letter-spacing:.14em;color:var(--gold2)}
+.hl .v{font-family:var(--serif);font-size:34px;font-weight:600;color:#F1DDBB;line-height:1.25}
+.hl .v small{font-size:16px;color:var(--gold2);margin-left:4px;font-family:var(--sans)}
+.hl .f{font-size:13.5px;color:#B9B0A4;margin-top:6px;line-height:1.55}
+.hl .f b{color:#EDE6DC;font-weight:600}
+/* checklist */
+.chk{list-style:none;margin:6px 0 0;padding:0}
+.chk li+li{border-top:1px dashed rgba(197,155,109,.3)}
+.chk label{display:flex;align-items:flex-start;gap:12px;min-height:54px;padding:13px 2px;cursor:pointer}
+.chk input{position:absolute;opacity:0;width:1px;height:1px}
+.box{flex:0 0 26px;height:26px;border-radius:8px;border:1.5px solid #CDB28E;background:#fff;display:grid;place-items:center;transition:all .2s ease;margin-top:1px}
+.box svg{width:16px;height:16px;opacity:0;transform:scale(.6);transition:all .2s ease;color:#fff}
+.chk input:checked+.box{background:linear-gradient(145deg,#D4B07F,#A87F53);border-color:#A87F53}
+.chk input:checked+.box svg{opacity:1;transform:none}
+.chk input:focus-visible+.box{outline:3px solid rgba(197,155,109,.5);outline-offset:2px}
+.chk .tx{flex:1;min-width:0}
+.chk .tx b{display:block;font-weight:600;font-size:16.5px;color:var(--ink)}
+.chk .tx span{display:block;font-size:14px;color:var(--muted);line-height:1.5;margin-top:2px}
+.chk input:checked~.tx b{color:#8C7A63;text-decoration:line-through;text-decoration-color:rgba(168,127,83,.6)}
+.meter{height:6px;border-radius:999px;background:rgba(197,155,109,.18);overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#E4C9A0,#A87F53);transition:width .4s ease}
+/* rights */
+.rights{display:grid;gap:12px}
+.right{border-radius:14px;padding:14px;background:#fff;border:1px solid rgba(197,155,109,.28);box-shadow:0 2px 0 rgba(197,155,109,.12)}
+.right .no{font-family:var(--serif);font-size:13px;color:var(--gold3);letter-spacing:.2em}
+.right h4{margin:2px 0 6px;font-size:17px;color:var(--ink)}
+.right p,.right li{font-size:14.5px;color:#4A453E;line-height:1.6}
+.right ul{margin:4px 0 0;padding-left:1.1em}
+/* schedule */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:14px;background:#EFE8DD;border:1px solid rgba(197,155,109,.3)}
+.seg button{min-height:46px;border:0;border-radius:10px;background:transparent;color:#6C6256;font-weight:600;font-size:15.5px;cursor:pointer;transition:all .2s ease;padding:0 4px}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,#2E343D,#1E2229);color:#F1DDBB;box-shadow:0 4px 10px rgba(30,34,41,.25)}
+.seg button:disabled{opacity:.38;cursor:not-allowed}
+.tl{list-style:none;margin:14px 0 0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:13px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,var(--gold),rgba(197,155,109,.15))}
+.tl li{position:relative;padding:10px 0 10px 38px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}
+.tl li::before{content:"";position:absolute;left:7px;top:15px;width:14px;height:14px;border-radius:50%;background:#FAF8F5;border:3px solid var(--gold)}
+.tl li.loan::before{background:#3A414C;border-color:#3A414C}
+.tl li.sub2{padding-top:4px;padding-bottom:4px}
+.tl li.sub2::before{width:8px;height:8px;left:10px;top:12px;border-width:2px}
+.tl .nm{font-weight:600;color:var(--ink);font-size:16px}
+.tl li.sub2 .nm{font-weight:500;font-size:14.5px;color:#5A544B}
+.tl .pc{font-size:13px;color:var(--gold3);font-weight:700;margin-left:6px}
+.tl .am{text-align:right;font-weight:700;color:var(--ink);font-size:16px;white-space:nowrap}
+.tl li.sub2 .am{font-weight:600;font-size:14.5px;color:#5A544B}
+.tl .ds{grid-column:1/-1;font-size:13.5px;color:var(--muted);line-height:1.5}
+.sumrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border-radius:12px;background:#F1EADF;font-size:14.5px}
+.sumrow b{color:var(--ink)}
+.note{font-size:13.5px;color:var(--muted);line-height:1.55;margin-top:10px}
+.warnbox{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(181,101,63,.09);border:1px solid rgba(181,101,63,.3);color:#8A4A2B;font-size:14px;line-height:1.5}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:#EFE5D6;color:#7A5631;font-weight:600;white-space:nowrap}
+/* calc */
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.plan{min-height:74px;text-align:left;border-radius:14px;border:1.5px solid rgba(197,155,109,.35);background:#fff;padding:10px 12px;cursor:pointer;transition:all .2s ease;color:var(--text)}
+.plan .pn{display:block;font-weight:700;font-size:15px;line-height:1.35;color:var(--ink)}
+.plan .pr{display:block;font-size:13px;color:var(--gold3);font-weight:600;margin-top:3px}
+.plan[aria-pressed=true]{border-color:#1E2229;background:linear-gradient(160deg,#2B3139,#1E2229);box-shadow:0 8px 18px rgba(30,34,41,.28)}
+.plan[aria-pressed=true] .pn{color:#fff}
+.plan[aria-pressed=true] .pr{color:var(--gold2)}
+.fld{margin-top:14px}
+.fld>.lb{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14.5px;font-weight:600;color:#4A453E;margin-bottom:6px;flex-wrap:wrap}
+.fld>.lb em{font-style:normal;font-size:12.5px;color:#9A4E2C;font-weight:600}
+.rate{display:flex;align-items:center;gap:8px}
+.rate input{flex:1;min-width:0;height:50px;border-radius:12px;border:1.5px solid rgba(197,155,109,.45);background:#fff;padding:0 14px;font-size:20px;font-weight:700;color:var(--ink);outline:none}
+.rate input:focus{border-color:var(--gold3);box-shadow:0 0 0 4px rgba(197,155,109,.18)}
+.rate .pc{font-weight:700;color:var(--muted)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.res .t{border-radius:14px;padding:14px 12px;background:linear-gradient(155deg,#2B3139,#1E2229);color:#EDE6DC;border:1px solid rgba(197,155,109,.4)}
+.res .t.lite{background:#fff;color:var(--text);border-color:rgba(197,155,109,.35)}
+.res .t .l{font-size:12.5px;line-height:1.4;color:var(--gold2);letter-spacing:.04em}
+.res .t.lite .l{color:var(--gold3)}
+.res .t .v{font-size:25px;font-weight:800;line-height:1.25;margin-top:6px;color:#F3DFBF;word-break:break-all}
+.res .t.lite .v{color:var(--ink)}
+.res .t .v small{font-size:13px;font-weight:600;margin-left:2px}
+.res .t .s{font-size:12.5px;color:#A79F94;margin-top:4px;line-height:1.45}
+.res .t.lite .s{color:var(--muted)}
+.phases{margin-top:12px;border-radius:12px;overflow:hidden;border:1px solid rgba(197,155,109,.3)}
+.phases table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+.phases th{background:#F1EADF;color:#6C6256;font-weight:600;text-align:left;padding:8px 10px;font-size:12.5px}
+.phases td{padding:9px 10px;border-top:1px solid #F0E8DC;color:var(--ink);vertical-align:top}
+.phases td.r,.phases th.r{text-align:right;white-space:nowrap}
+/* footer */
+.foot{margin-top:24px;padding:18px 4px 6px;border-top:1px solid rgba(197,155,109,.2);font-size:12.5px;color:#968E83;line-height:1.7}
+.foot b{color:var(--gold2);font-weight:600}
+/* invalid */
+.inv{min-height:calc(100vh - 40px);display:grid;place-items:center;padding:30px 0}
+.inv .card{text-align:center;padding:34px 22px;max-width:420px;margin:0 auto}
+.inv .seal{width:76px;height:76px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#2B3139,#1E2229);border:1px solid var(--gold);box-shadow:0 0 0 6px rgba(197,155,109,.12)}
+.inv .seal svg{width:34px;height:34px;color:var(--gold2)}
+.inv h2{font-family:var(--serif);font-size:26px;margin:4px 0 8px;color:var(--ink)}
+.inv p{color:#5A544B;font-size:15.5px}
+/* admin */
+.adm-head{padding:22px 0 8px}
+.adm-head h1{font-family:var(--serif);font-size:24px;margin:2px 0 6px;color:#fff}
+.adm-head p{margin:0;color:#B9B0A4;font-size:14.5px}
+.adm-grid{display:grid;gap:16px}
+.form .card{padding:16px}
+.form h3{font-size:17px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.in{display:block;margin-top:10px;min-width:0}
+.in>span{display:block;font-size:13.5px;font-weight:600;color:#5A544B;margin-bottom:4px}
+.in>span i{font-style:normal;font-weight:500;color:var(--muted);font-size:12px}
+.in input,.in select{width:100%;min-width:0;height:48px;border-radius:11px;border:1.5px solid rgba(197,155,109,.4);background:#fff;padding:0 12px;font-size:16px;color:var(--ink);outline:none}
+.in input:focus,.in select:focus{border-color:var(--gold3);box-shadow:0 0 0 4px rgba(197,155,109,.16)}
+.in .hint{display:block;font-size:12.5px;color:var(--gold3);margin-top:3px;min-height:1em}
+.ck{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14.5px;color:#4A453E;margin-top:6px}
+.ck input{width:22px;height:22px;accent-color:#A87F53}
+.linkbox textarea{width:100%;min-height:96px;border-radius:12px;border:1.5px solid rgba(197,155,109,.4);padding:10px 12px;font-size:13px;color:#4A453E;background:#fff;resize:vertical;word-break:break-all}
+.linkbox .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.linkbox .row .btn{flex:1 1 160px}
+.toast{min-height:22px;font-size:14px;color:var(--ok);font-weight:600;margin-top:8px}
+.prev-h{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 8px;color:var(--gold2);font-size:13px;letter-spacing:.2em}
+.prev{border-radius:26px;border:1px solid rgba(197,155,109,.35);background:rgba(0,0,0,.18);padding:0 12px 12px;overflow:hidden}
+.prev .wrap{padding:0 4px}
+.prev .nav{position:relative;margin:18px -4px 0}
+@media (min-width:1000px){
+ .wrap{max-width:1180px;padding:0 28px}
+ .cv{display:grid;grid-template-columns:400px 1fr;gap:28px;align-items:start}
+ .cv .side{position:sticky;top:20px}
+ .cv .nav{margin:0 0 0;top:0;border-radius:0 0 18px 18px}
+ .cv .top{padding-top:0}
+ .adm-grid{grid-template-columns:minmax(0,1fr) 430px;align-items:start}
+ .adm-grid .prevcol{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+ .prev .cv{display:block}
+ .prev .cv .side{position:static}
+ .prev .wrap{max-width:none}
+}
+@media (max-width:360px){.tab .t{font-size:13px}.price .big{font-size:38px}.res .t .v{font-size:21px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{.nav,.demo-banner{display:none}}
+.adm-grid>*,.form,.prevcol{min-width:0}
+.in select{text-overflow:ellipsis}
+.rights>*,.kv2>*,.res>*,.plans>*{min-width:0}
+
+.right .basis,.basis{font-size:12.5px;color:#968C80;margin:6px 0 0;line-height:1.55}
+.tl .ntv{display:block;color:#8E867B}
+.steps{margin:6px 0 0;padding-left:1.3em}
+.steps li{margin:7px 0;font-size:15.5px;line-height:1.6}
+.steps li::marker{color:var(--gold3);font-weight:700}
+.plan .ps{display:block;font-size:12px;color:#8E867B;margin-top:1px}
+.plan[aria-pressed=true] .ps{color:#B9B0A4}
+.pinfo{margin-top:12px;border-radius:14px;padding:12px 14px;background:#F6F0E7;border:1px solid rgba(197,155,109,.3)}
+.pinfo .pf{font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.pinfo .dots li{font-size:14px;color:#4A453E;line-height:1.6}
+.rfs{display:grid;grid-template-columns:1fr;gap:8px}
+.rfs.multi{grid-template-columns:1fr 1fr}
+.rfs>*{min-width:0}
+.rf .lb2{font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:3px}
+.rfs.multi .rate input{height:46px;font-size:17px;padding:0 10px}
+.grp{margin-top:12px;font-weight:700;color:#7A5631;font-size:14px}
+.in input:disabled{background:#EFE8DD;color:#7A5631;font-weight:700}
+
+
+.phases td,.phases td *{white-space:nowrap}
+.phases th{white-space:nowrap}
+
+.tl li.muted .nm,.tl li.muted .am{color:#9A9288}
+.tl .tg{font-size:11.5px;margin-left:6px;padding:0 7px;border-radius:999px;background:#EFE5D6;color:#7A5631;font-weight:600;white-space:nowrap}
+.cc{margin-top:16px;padding-top:14px;border-top:1px dashed rgba(197,155,109,.45)}
+.cc-h{font-family:var(--serif);font-size:17px;font-weight:600;color:var(--ink)}
+.cc-s{font-size:13.5px;color:var(--muted);margin:2px 0 8px;line-height:1.5}
+.cc-l{list-style:none;margin:0;padding:0}
+.cc-l li{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px solid #F0E8DC;font-size:15px}
+.cc-l li b{color:var(--ink);font-weight:600;text-align:right}
+.plancard{margin-top:14px;border-radius:var(--r);padding:14px;color:var(--text);background:linear-gradient(160deg,#FFFDFA,#F4EFE7);border:1px solid rgba(197,155,109,.4);box-shadow:0 10px 26px rgba(0,0,0,.22)}
+.plancard[hidden]{display:none}
+.pc-h{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.pc-e{font-size:11px;letter-spacing:.28em;color:var(--gold3);font-weight:700}
+.pc-h h3{margin:0;font-family:var(--serif);font-size:18px;color:var(--ink)}
+.pc-b{position:relative;display:block;width:100%;padding:0;border:1px solid rgba(197,155,109,.35);border-radius:12px;background:#fff;overflow:hidden;cursor:zoom-in;min-height:44px}
+.pc-b img{display:block;width:100%;max-height:300px;object-fit:contain;background:#fff}
+.pc-hint{position:absolute;right:8px;bottom:8px;padding:5px 12px;border-radius:999px;background:rgba(30,34,41,.82);color:#F1DDBB;font-size:13px}
+.pv{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:rgba(12,14,18,.97);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.pv-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;color:#F1DDBB;flex-wrap:wrap}
+.pv-t{font-family:var(--serif);font-size:16px}
+.pv-b{display:flex;gap:6px}
+.pv-b button{min-width:44px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid rgba(197,155,109,.5);background:rgba(255,255,255,.06);color:#F1DDBB;font-size:16px;cursor:pointer}
+.pv-b .pv-x{background:linear-gradient(180deg,#E8CFA7,#C59B6D);color:#1E2229;font-weight:700}
+.pv-stage{flex:1;min-height:0;overflow:hidden;display:grid;place-items:center;touch-action:none;cursor:grab}
+.pv-img{max-width:100%;max-height:100%;transform-origin:center center;user-select:none;-webkit-user-drag:none;background:#fff}
+.pv-hint{padding:8px 12px 12px;text-align:center;color:#B9B0A4;font-size:13px}
+.tplseg{grid-auto-flow:row;grid-template-columns:1fr}
+.tplseg button{min-height:48px;text-align:left;padding:0 12px;font-size:14.5px}
+.rw{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin-top:12px;padding:10px 12px 12px;border-radius:14px;background:#F7F2EA;border:1px solid rgba(197,155,109,.3)}
+.rw .rw-n{grid-column:1/-1}
+.rw .in{margin-top:6px}
+.rw.rw-inc{opacity:.78}
+.rw .rw-x{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.rw .rw-x:empty{display:none}
+.mk{display:inline-block;font-size:11px;padding:0 6px;border-radius:999px;background:#2E343D;color:#F1DDBB;font-weight:600;vertical-align:middle}
+.mk[hidden],[data-act][hidden]{display:none}
+.btn.sm{min-height:44px;padding:0 12px;font-size:14.5px;margin-top:6px}
+.in input:disabled{opacity:.9}
+
+/* v3.1 S2：避免 390 寬拆字 */
+.seg button{word-break:keep-all;line-break:strict}
+.seg button .nw{white-space:nowrap}
+.chk .tx b,.chk .tx span{word-break:keep-all;line-break:strict}
+</style>
+</head>
+<body>
+<noscript><div style="padding:24px;color:#FAF8F5">請開啟 JavaScript 以檢視專屬購屋看板。</div></noscript>
+<div id="app"></div>
+<script>/* lz-string 1.x MIT License (c) Pieroxy */
+var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",e={};function t(r,o){if(!e[r]){e[r]={};for(var n=0;n<r.length;n++)e[r][r.charAt(n)]=n}return e[r][o]}var i={compressToBase64:function(r){if(null==r)return"";var n=i._compress(r,6,function(r){return o.charAt(r)});switch(n.length%4){default:case 0:return n;case 1:return n+"===";case 2:return n+"==";case 3:return n+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(n){return t(o,r.charAt(n))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(r){return null==r?"":""==r?null:i._decompress(r.length,16384,function(o){return r.charCodeAt(o)-32})},compressToUint8Array:function(r){for(var o=i.compress(r),n=new Uint8Array(2*o.length),e=0,t=o.length;e<t;e++){var s=o.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null==o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;e<t;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(r){return null==r?"":i._compress(r,6,function(r){return n.charAt(r)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(o){return t(n,r.charAt(o))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(r,o,n){if(null==r)return"";var e,t,i,s={},u={},a="",p="",c="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<r.length;i+=1)if(a=r.charAt(i),Object.prototype.hasOwnProperty.call(s,a)||(s[a]=f++,u[a]=!0),p=c+a,Object.prototype.hasOwnProperty.call(s,p))c=p;else{if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++),s[p]=f++,c=String(a)}if(""!==c){if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==o-1){d.push(n(m));break}v++}return d.join("")},decompress:function(r){return null==r?"":""==r?null:i._decompress(r.length,32768,function(o){return r.charCodeAt(o)})},_decompress:function(o,n,e){var t,i,s,u,a,p,c,l=[],f=4,h=4,d=3,m="",v=[],g={val:e(0),position:n,index:1};for(t=0;t<3;t+=1)l[t]=t;for(s=0,a=Math.pow(2,2),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 2:return""}for(l[3]=c,i=c,v.push(c);;){if(g.index>o)return"";for(s=0,a=Math.pow(2,d),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(c=s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 2:return v.join("")}if(0==f&&(f=Math.pow(2,d),d++),l[c])m=l[c];else{if(c!==h)return null;m=i+i.charAt(0)}v.push(m),l[h++]=i+m.charAt(0),i=m,0==--f&&(f=Math.pow(2,d),d++)}}};return i}();"function"==typeof define&&define.amd?define(function(){return LZString}):"undefined"!=typeof module&&null!=module?module.exports=LZString:"undefined"!=typeof angular&&null!=angular&&angular.module("LZString",[]).factory("LZString",function(){return LZString});</script>
+<script>(function(){
+'use strict';
+/* ======================================================================
+   CONFIG｜利率方案、付款範本、款項名稱集中設定
+   COPY｜所有客戶可見文案集中於此（Hana v3 文字稿已套用）；要改文字只改這兩個物件
+   ====================================================================== */
+var CONFIG={
+  checked:'2026-12-15',
+  rateNote:'利率為參考／起，實際依銀行核定；央行與政府政策可能調整。查證日 2026-12-15。',
+  cbcNote:'央行與政府政策可能調整，貸款成數、寬限期與利率依承辦銀行及主管機關最新規定為準。',
+  presetTag:'範例預設，可依本案調整',
+  names:{d:'訂金',s:'簽約金',k:'開工款',g:'工程期款',l:'申請使照款',u:'用印款（備證款）',t:'完稅款',r:'交屋保留款',b:'銀行貸款'},
+  /* 付款範本：[類型,名稱(空字串＝預設名),成數]；新成屋「交屋尾款」若要加回，在 n 範本加一列 ['t','交屋尾款',x] 即可 */
+  tpl:{
+    a:{label:'範本 A：工程按進度分期',rows:[['d','',5],['s','',5],['k','',5],['g','一樓底板完成',2.5],['g','五樓底板完成',2.5],['g','頂樓板完成',2.5],['g','外飾完成',2.5],['l','',0],['r','',5],['b','',70]]},
+    b:{label:'範本 B：工程零付款／使照款制',rows:[['d','',5],['s','',5],['l','',10],['r','',5],['b','',75]]},
+    n:{label:'新成屋',rows:[['d','',5],['s','',5],['u','',5],['t','',15],['b','',70]]}
+  },
+  ccLabels:{p:['外水電','瓦斯','預收管理費','稅規費'],n:['稅規費','代書費','火險地震險','預收管理費']},
+  plans:{
+    qa:{short:'青安貸款 3.0',sub:'俗稱新青安',full:'青年安心成家購屋優惠貸款（青安貸款 3.0，俗稱新青安）',tag:'前 3 年 1.775% 起（機動利率）',
+      seg:[{to:36,r:1.775,l:'第 1–3 年'},{to:48,r:1.9,l:'第 4 年'},{to:60,r:2.025,l:'第 5 年'},{to:72,r:2.15,l:'第 6 年'},{to:1e9,r:2.275,l:'第 7 年起'}],
+      noGrace:false,maxGrace:5,
+      desc:['利率參考：前 3 年 1.775% 起（一段式機動利率）；第 4～6 年優惠逐年減少，參考 1.9%／2.025%／2.15%；第 7 年起回復約 2.275%。非固定利率，基準利率（郵局 2 年期定儲機動利率，以 1.72% 計）調整時各階段利率隨之變動，實際利率依承辦銀行及主管機關最新規定為準。',
+        '最高 8 成；額度一般 1,000 萬、新婚 1,200 萬、育有未成年子女 1,500 萬；最長 40 年，寬限期最長 5 年；申貸年齡＋核貸年限不得超過 80。',
+        '資格重點：申貸時未滿 50 歲；本人年所得不超過 200 萬；本人、配偶及未成年子女均無自有住宅；自住；高雄房屋鑑價或買賣總價取孰高不得超過 2,000 萬；限貸一次。承辦銀行為 8 家公股銀行。',
+        '方案申辦期間：115 年 8 月 1 日至 118 年 7 月 31 日（以申請日為準）。'],
+      alert:'預售屋特別提醒：青安貸款標的為「申請日前 6 個月內因買賣取得所有權的住宅」，預售屋通常在交屋、過戶前後才申請；方案申辦期間至 118 年 7 月 31 日止，若交屋時間可能接近或晚於該日，能否申請請向承辦銀行確認。'},
+    first:{short:'一般首購',sub:'一般購屋貸款',full:'一般首購房貸（一般購屋貸款）',tag:'參考約 2.5% 起',
+      seg:[{to:1e9,r:2.50,l:'年利率'}],noGrace:false,maxGrace:5,
+      desc:['利率參考：約 2.5% 起，依個人條件、銀行與案件而定。',
+        '央行選擇性信用管制未對「名下無房屋、無房貸」的首購另設成數或寬限期限制；實際成數、年限、寬限期依銀行授信核定。']},
+    re:{short:'有房無貸再購',sub:'名下有房、無房貸',full:'有房無貸再購（名下已有房屋，但沒有以房屋為擔保的購屋貸款）',tag:'約 2.9%–3%，依銀行核定',
+      seg:[{to:1e9,r:2.90,l:'年利率'}],noGrace:true,
+      desc:['央行規定：此類購屋貸款不得有寬限期；央行規定本身未另設最高成數，實際成數依銀行核定。',
+        '利率參考：約 2.9%–3%，依銀行核定；試算預設 2.90%，可自由調整。']},
+    second:{short:'自然人第 2 戶',sub:'名下已有 1 戶房貸',full:'自然人第 2 戶（名下已有 1 戶房貸）',tag:'約 2.9%–3%，依銀行核定・最高 7 成',
+      seg:[{to:1e9,r:3.00,l:'年利率'}],noGrace:true,maxLtv:70,
+      desc:['央行規定：自 115 年 9 月 18 日起，自然人第 2 戶購屋貸款最高 7 成，不得有寬限期；名下已有 2 戶以上房貸者最高 3 成，同樣不得有寬限期。',
+        '利率參考：約 2.9%–3%，依銀行核定；試算預設 3.00%，可自由調整。']}
+  }
+};
+var COPY={
+  neutral:'實際以個案契約及承辦銀行規定為準',
+  foot:'本看板為購屋流程一般說明，法規、利率與稅率以主管機關及銀行最新公告為準，實際權利義務以您簽訂之買賣契約及銀行核定條件為準。各項金額、成數、日期因個案而異，請以您的付款明細表與承辦人員說明為準。資料查證日：',
+  footLocked:'本連結內容由顧問建立並已鎖定，如需修改請聯繫您的專屬顧問。',
+  demoBanner:'本頁為示意資料，非真實客戶。<br>業務請由此進入後台，填寫客戶資料並產生專屬連結。',
+  ovNote:'貸款金額為預計值，實際額度依銀行核定',
+  s1:{
+    dueTitle:'簽約當日應補金額',
+    dueSubSep:'簽約金（另外支付），系統自動計算',
+    dueSubInc:'簽約金（含已付訂金）− 已付訂金，系統自動計算',
+    dueNote:'金額依您的付款明細表為準。',
+    negWarn:'已付訂金高於簽約金（含已付訂金），請與顧問確認差額處理方式。',
+    modeTitle:'辦理方式',
+    modeSub:'顧問預設為「{m}」，可切換查看對應清單',
+    modeSep:'一般分開辦理',modeSame:'簽約與對保同一天進行',
+    listTitle:'簽約必備清單',listSub:'勾選後自動保存在本手機，下次開啟仍會保留',
+    oneTitle:'簽約＋對保同日一站式攜帶清單',oneSub:'勾選後自動保存在本手機，下次開啟仍會保留',
+    list:[['id','身分證正本','簽約人本人攜帶；如需代理簽約，請先洽承辦人員'],['seal','便章（印章）','簽約用印章即可'],['xfer','轉帳額度','確認網銀／臨櫃單日轉帳上限足以支付簽約當日應補金額'],['rev','合約審閱期確認（至少 5 日）','依預售屋買賣定型化契約，簽約前可攜回契約審閱，審閱期間至少 5 日；請確認已取得契約並完成審閱']],
+    one:[['o1','身分證正本＋第二證件','健保卡或駕照；簽約與對保皆由本人親自辦理，證件請備齊'],
+      ['o2','印章：便章＋正式印鑑章','如要同步辦理過戶及抵押權設定，請一併備妥印鑑證明'],
+      ['o3','簽約應補款項','建議以轉帳或匯款支付，並事先確認網銀單日轉帳額度足夠'],
+      ['o4','全戶戶籍謄本或戶口名簿','辦理過戶、對保時可能需要，份數依承辦銀行及地政士通知為準'],
+      ['o5','財力證明','近半年至一年薪轉存摺明細、最新年度扣繳憑單或所得清單，以及定存、股票等加分財力（依承辦銀行要求）'],
+      ['o6','合約審閱期確認（至少 5 日）','依預售屋買賣定型化契約，簽約前可攜回契約審閱，審閱期間至少 5 日；請確認已取得契約並完成審閱']]
+  },
+  s2:{
+    title:'付款期程',
+    subPre:'預售屋付款期程',subNew:'新成屋付款期程',
+    notePre:'預售屋通常是「訂金＋簽約金＋開工款（頭期款）→ 工程期款 → 交屋保留款 → 貸款」。以上成數為範例預設，可依本案調整；實際各期成數與繳款日期，依本案付款明細表與契約約定為準。',
+    notePreB:'預售屋（工程零付款）通常是「訂金＋簽約金（頭期款）→ 使照款 → 交屋保留款 → 貸款」。以上成數為範例預設，可依本案調整；實際各期成數與繳款日期，依本案付款明細表與契約約定為準。',
+    noteNew:'新成屋常見付款節奏為「簽約 → 用印 → 完稅 → 交屋」。各期付款節點與價金收付方式，依本案付款明細表與契約約定為準。',
+    desc:{
+      p:{d:'與簽約金、開工款合稱「頭期款」，頭期款不可貸款',dB:'與簽約金合稱「頭期款」，頭期款不可貸款',s:'簽約時支付；簽約當日應補金額見 STEP 1',k:'依建商開工通知繳付',g:'依已完成的工程進度付款，每次付款間隔 20 日以上（法定）',l:'取得使用執照後，依建商通知支付',r:'法定房地總價 5%，屬自備款，不從貸款扣；驗收瑕疵修繕、複驗合格後支付',b:'交屋時由承辦銀行撥付；實際成數依承辦銀行及主管機關最新規定為準'},
+      n:{d:'表達購買意願時支付的款項，簽約時併入簽約金計算',s:'簽訂買賣契約時支付；扣除已付訂金後，即為簽約當日應補金額',dSep:'表達購買意願時支付的款項，與簽約金分開計算',sSep:'簽訂買賣契約時支付；簽約當日應補金額見 STEP 1',u:'備妥過戶所需證件、用印階段支付的款項',t:'繳納契稅、印花稅等稅款並辦理產權移轉登記階段支付的款項',b:'交屋時由承辦銀行撥付；實際成數依承辦銀行及主管機關最新規定為準'}
+    },
+    incDesc:'已含於簽約金，不重複加總',
+    diffPre:'各期成數加總與 100% 相差 {p}%（約 NT$ {a}），請與顧問確認各期金額。',
+    diffNew:'各項成數加總與 100% 相差 {p}%（約 NT$ {a}）：可併入完稅款，或由自備款補足；實際以付款明細表為準。',
+    ccTitle:'代收款預估',
+    ccSub:'如稅規費、代書費、火險地震險、預收管理費等，作為交屋前的現金緩衝參考',
+    ccSubPre:'如外水電、瓦斯、預收管理費、稅規費等，作為交屋前的現金緩衝參考',
+    ccNote:'代收款不計入成交總價，於交屋前後另行結算；金額依個案契約及承辦人員提供的明細為準。',
+    ccEmpty:'依個案',
+    trailTitle:'頭期款要留紀錄',trailSub:'頭期款建議這樣付，辦貸款更順',
+    trail:['優先用<b>匯款或轉帳</b>，保留銀行交易明細與存摺紀錄；盡量避免大額現金存入或交付。','付款前，核對收款戶名與帳號是否與契約、履約擔保文件載明的一致；不要依口頭或訊息通知就改匯其他帳戶。','自備款若來自存款、家人贈與或借款，請預先備妥說明資料（例如存摺、贈與或借貸往來紀錄），<b>資金來源可說明</b>，銀行徵審時會更清楚。','銀行徵審時會依授信原則了解購屋目的、資金來源與還款能力；現金存提達新臺幣 50 萬元以上時，金融機構也會依洗錢防制規定確認身分。','收據、匯款證明、契約請妥善保存。'],
+    trailNote:'以上為一般性提醒，不構成法律或稅務意見；實際以銀行徵審及主管機關規定為準。'
+  },
+  s3:{
+    docTitle:'銀行對保文件',docSub:'對保（簽訂貸款契約）當天一般需攜帶；勾選後自動保存',
+    docNote:'依預售屋契約，賣方通知辦理貸款後，買方應在 <b>20 日內</b>辦妥對保；對保需本人親自辦理。實際文件以承辦銀行通知為準。',
+    list:[['idc','身分證＋第二證件','借款人本人身分證＋健保卡、駕照或護照；如有保證人，保證人亦同'],['seal3','印章','依銀行指定，可能要求與開戶或印鑑相同之印章'],['hh','戶籍謄本或戶口名簿','部分銀行要求，正本供查驗'],['ct','買賣契約書影本',''],['inc','財力證明','最近一年度綜合所得稅各類所得資料清單或扣繳憑單、薪資轉帳存摺、在職證明等'],['plus','其他財力證明（如定存、股票、保單）','是否需要依銀行要求'],['reg','土地及建物登記謄本或所有權狀影本','交屋、過戶後階段'],['qa','政策性優惠貸款文件','申辦青安等方案：依銀行要求提供自用住宅使用切結書、無自有住宅相關證明；實際應備文件依承辦銀行通知為準。']]
+  },
+  s4:{
+    sealTitle:'印鑑章與印鑑證明',sealSub:'辦理不動產移轉登記、貸款抵押設定等場合，常需要「印鑑章」及「印鑑證明」證明是您本人的意思',
+    list:[['sreg','印鑑登記','本人攜帶國民身分證與要登記的印鑑章，到戶籍所在地戶政事務所辦理；首次登記須本人親自辦理'],['cert','印鑑證明','攜帶身分證與已登記的印鑑章到戶政事務所申請；份數與期限依承辦銀行／代書通知為準'],['seal2','印鑑章','妥善保管，不要交給他人代為使用']],
+    sealNote:'印鑑證明可出具委託書、由受委任人攜帶證件代辦（初次請領須本人親自申請）；印鑑證明沒有法定固定效期，由需用機關（如銀行、地政士）自行認定，實務上多要求近期核發。規費依戶政事務所公告為準。',
+    cashTitle:'交屋前後，請預留現金緩衝',cashSub:'除了房價，以下費用依個案而定，請向承辦人員取得您的預估明細',
+    cash:['<b>稅費與規費</b>：依契約，所有權移轉登記規費、印花稅、契稅、代辦（代書）手續費、貸款保險費及各項附加稅捐由買方負擔；買方應於辦理所有權移轉登記時全額預繳，交屋時結清、多退少補。公證費由買賣雙方各負擔二分之一（另有約定從約定）。金額依個案契約及承辦人員提供的明細為準。','<b>土地增值稅</b>：由賣方負擔（買方未備妥文件致增加者除外）。','<b>自來水、電力</b>：接通的管線費及相關費用依契約由賣方負擔；其他外線補助費、水電錶申請與保證金、天然瓦斯基地範圍外管線等，依個案契約約定為準。','<b>預收管理費／公共基金</b>：依社區規約及建商規劃，金額依個案契約及承辦人員提供的明細為準。','<b>地價稅、房屋稅</b>：以賣方通知書所載交屋日為準，交屋日前由賣方負擔、之後由買方負擔。','<b>其他</b>：貸款開辦費、火險／地震險、裝潢與家具、搬家。'],
+    taxTitle:'交屋後稅務提醒',
+    r1:{h:'遷入戶籍・地價稅自用住宅用地 2‰',li:['符合自用住宅用地者，地價稅按 2‰ 課徵；一般用地為 10‰～55‰ 累進稅率。','主要條件：房屋為土地所有權人或其配偶、直系親屬所有；土地所有權人或其配偶、直系親屬在該地辦竣戶籍登記；無出租、無營業；都市土地以 300 平方公尺、非都市土地以 700 平方公尺為限；土地所有權人與其配偶及未成年受扶養親屬以一處為限。','每年 9 月 22 日以前向稅捐稽徵機關申請，審核符合者當年適用；逾期申請，自次年才適用。','地價稅納稅基準日為 8 月 31 日；戶籍遷出成為「空戶」即不符合規定。'],basis:'新屋首年適用年度，請洽地政士或高雄市稅捐稽徵處。'},
+    r2:{h:'房屋稅 2.0・自住稅率',li:['自住稅率 1.2%：無出租或供營業使用；本人、配偶或直系親屬實際居住並在該屋辦竣戶籍登記；本人、配偶及未成年子女全國合計 3 戶以內。','全國單一自住 1%：另需全國僅持有 1 戶，且房屋現值在地方政府訂定金額以下；高雄市 115 年期門檻為房屋現值 217.75 萬元，每年可能調整，以高雄市政府公告為準。','每年 3 月 22 日以前（遇假日順延）申報，核准後當期適用；逾期申報，自次期開始適用。'],basis:'新屋首年稅籍設立與自住申報，請洽高雄市稅捐稽徵處或地政士。'},
+    r3:{h:'房地合一稅 2.0（境內居住者個人）',rates:[['2 年以內','45%'],['超過 2 年、未逾 5 年','35%'],['超過 5 年、未逾 10 年','20%'],['超過 10 年','15%']],li:['因非自願因素於 5 年內出售等特定情形：20%。','自住優惠：本人、配偶或未成年子女設有戶籍、持有並居住連續滿 6 年，交易前 6 年內無出租、營業或執行業務使用，且 6 年內未曾適用者，課稅所得 400 萬元以內不課所得稅，超過部分按 10% 課稅（400 萬是扣除成本、費用後的課稅所得，不是售價）。','交易日次日起 30 日內向戶籍所在地國稅局申報。','預售屋的取得日以買賣契約簽訂日為準；預售屋簽約後原則上不得轉讓契約（配偶、直系血親、二親等內旁系血親間等例外）。']},
+    taxNote:'稅率與條件以稅務機關最新公告為準。出售或申報前請洽地政士或會計師。'
+  },
+  plan:{title:'專屬格局圖',hint:'點擊放大',viewer:'雙指縮放・拖曳移動・雙擊放大'}
+};
+var SALT1='VIPB|2026|KEN-v1';
+/* ---------- SHA-256（內嵌，同步） ---------- */
+function sha256(str){
+  var b=new TextEncoder().encode(str),K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  var l=b.length,nb=((l+9+63)>>6)<<6,m=new Uint8Array(nb);m.set(b);m[l]=0x80;
+  var bits=l*8;m[nb-4]=(bits>>>24)&255;m[nb-3]=(bits>>>16)&255;m[nb-2]=(bits>>>8)&255;m[nb-1]=bits&255;
+  m[nb-5]=Math.floor(l/0x20000000)&255;
+  var w=new Uint32Array(64);
+  for(var o=0;o<nb;o+=64){
+    for(var i=0;i<16;i++)w[i]=(m[o+i*4]<<24)|(m[o+i*4+1]<<16)|(m[o+i*4+2]<<8)|m[o+i*4+3];
+    for(i=16;i<64;i++){var x=w[i-15],y=w[i-2];var s0=((x>>>7)|(x<<25))^((x>>>18)|(x<<14))^(x>>>3);var s1=((y>>>17)|(y<<15))^((y>>>19)|(y<<13))^(y>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0;}
+    var a=H[0],bb=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(i=0;i<64;i++){var S1=((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7));var ch=(e&f)^(~e&g);var t1=(h+S1+ch+K[i]+w[i])|0;var S0=((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10));var mj=(a&bb)^(a&c)^(bb&c);var t2=(S0+mj)|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0;}
+    H[0]=(H[0]+a)|0;H[1]=(H[1]+bb)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+  }
+  return H.map(function(v){return ('00000000'+(v>>>0).toString(16)).slice(-8)}).join('');
+}
+/* ---------- 格式化 ---------- */
+function n0(v){v=Number(v);return isFinite(v)?v:0}
+function comma(v){return Math.round(n0(v)).toLocaleString('en-US')}
+function nt(v){return 'NT$ '+comma(v)}
+function wanNum(v){var w=Math.round(n0(v)/100)/100;return w.toLocaleString('en-US',{maximumFractionDigits:2})}
+function wan(v){return wanNum(v)+' 萬'}
+function pct(v,t){if(!t)return '—';var p=Math.round(v/t*1000)/10;return p.toLocaleString('en-US',{maximumFractionDigits:1})+'%'}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function money(v){return '<span class="num">'+wan(v)+'</span>'}
+var SALT3='VIPB|2026|KEN-v3';
+/* ---------- 資料 ---------- */
+var PLANS=CONFIG.plans,NAMES=CONFIG.names,okImg={};
+function str(v,max){return String(v==null?'':v).replace(/[\u0000-\u001f]/g,'').slice(0,max||60)}
+function num(v,min,max,def){v=(v===''||v==null)?NaN:Number(v);if(!isFinite(v))v=def;return Math.min(max,Math.max(min,v))}
+function r2n(v){return Math.round(v*100)/100}
+function qaYear6(){return CONFIG.plans.qa.seg[3].r}
+function tplRows(tp){return CONFIG.tpl[tp].rows.map(function(r){return r.slice()})}
+function safeImg(u){u=str(u,200).trim();if(!u)return '';if(/^https?:\/\/[^\s<>"'\\]+$/i.test(u))return u;if(/^(?![a-z][a-z0-9+.\-]*:)(?!\/\/)[^\s<>"'\\]+$/i.test(u))return u;return ''}
+function normRows(arr,m){
+  var seen={},rows=[],gc=0;
+  (Array.isArray(arr)?arr:[]).slice(0,40).forEach(function(r){
+    if(!Array.isArray(r))return;var ty=String(r[0]);if(!NAMES[ty])return;
+    if(ty==='g'){if(gc>=12)return;gc++}else{if(seen[ty])return;seen[ty]=1}
+    var nm=str(r[1],24);if(nm===NAMES[ty])nm='';
+    var pc=ty==='r'?5:r2n(num(r[2],0,100,0));
+    var row=[ty,nm,pc];
+    if(ty!=='r'&&r.length>3&&r[3]!==null&&r[3]!==''&&r[3]!==undefined&&isFinite(Number(r[3])))row.push(Math.round(num(r[3],0,1e10,0)));
+    rows.push(row)});
+  var b=null;rows=rows.filter(function(r){if(r[0]==='b'){if(!b)b=r;return false}return true});
+  if(!rows.length)return tplRows(m==='n'?'n':'a');
+  rows.push(b||['b','',70]);return rows;
+}
+function normalize(x){
+  x=x||{};var a=Array.isArray(x.a)?x.a:[],cc=Array.isArray(x.cc)?x.cc:[],m=x.m==='n'?'n':'p';
+  var ccn=[0,1,2,3].map(function(i){return Math.round(num(cc[i],0,1e9,0))});
+  return {v:3,p:str(x.p),c:str(x.c,40),u:str(x.u,40),k:str(x.k,40),im:safeImg(x.im),t:Math.round(num(x.t,0,1e10,0)),dep:Math.round(num(x.dep,0,1e10,0)),m:m,
+    sg:(x.sg===1||x.sg==='1')?1:0,hd:(x.hd===1||x.hd==='1')?1:0,s:normRows(x.s,m),cc:ccn.some(function(v){return v>0})?ccn:[],
+    pl:PLANS[x.pl]?x.pl:'qa',y:[20,30,40].indexOf(Number(x.y))>=0?Number(x.y):30,g:Math.round(num(x.g,0,5,0)),r2:Math.max(qaYear6(),num(x.r2,0,20,2.275)),
+    a:[str(a[0],30),str(a[1],30),str(a[2],120)]};
+}
+var DEMO=normalize({p:'範例建案・○○苑',c:'王先生（範例）',u:'A 棟 8F-2（範例）',k:'B2-018（範例）',im:'images/範例格局.png',t:12880000,dep:200000,m:'p',sg:0,hd:0,s:tplRows('a'),cc:[40000,15000,36000,80000],pl:'qa',y:30,g:0,r2:2.275,a:['陳顧問（範例）','0900-000-000','example-id']});
+/* 計算：各期金額、自備款、貸款、差額 */
+function calc(d){
+  var t=d.t,rows=d.s.map(function(r){var ov=r.length>3?r[3]:null;var amt=ov!=null?ov:Math.round(t*r[2]/100);
+    return {ty:r[0],nm:r[1]||NAMES[r[0]],pc:r[2],ov:ov,amt:amt,inc:!(r[0]==='b'||(r[0]==='d'&&d.sg===1))}});
+  var own=0,pcs=0,loan=0,loanPc=0,sign=0,hasOv=false;
+  rows.forEach(function(r){if(r.ov!=null)hasOv=true;if(r.ty==='b'){loan=r.amt;loanPc=r.pc;pcs+=r.pc}else if(r.inc){own+=r.amt;pcs+=r.pc}if(r.ty==='s')sign=r.amt});
+  var pcDiff=r2n(100-pcs),amtDiff=t-own-loan,ccv=[0,1,2,3].map(function(i){return d.cc[i]||0}),ccT=ccv.reduce(function(a,b){return a+b},0);
+  var warn=Math.abs(pcDiff)>0.001||(hasOv&&Math.abs(amtDiff)>rows.length);
+  var due=d.sg===1?sign-d.dep:sign;
+  return {rows:rows,own:own,loan:loan,loanPc:loanPc,sign:sign,pcDiff:pcDiff,amtDiff:amtDiff,warn:warn,cc:ccv,ccT:ccT,due:due,ownPc:t?own/t*100:0};
+}
+/* ---------- 舊版（v2，參數版本 1）連結：驗證後轉成新結構 ---------- */
+function normalizeV1(x){
+  x=x||{};var r=x.r||{},a=x.a||{},s=x.s||{},D={pd:5,ps:5,pk:5,pb:10,pn:4,pr:5,ns:10,nt:10,nw:10};
+  return {v:1,p:str(x.p),c:str(x.c,40),u:str(x.u,40),k:str(x.k,40),t:Math.round(num(x.t,0,1e10,0)),dp:Math.round(num(x.dp,0,1e10,0)),ln:Math.round(num(x.ln,0,1e10,0)),
+    dep:Math.round(num(x.dep,0,1e10,0)),sg:Math.round(num(x.sg,0,1e10,0)),m:x.m==='new'?'new':'pre',
+    r:{pd:num(r.pd,0,100,D.pd),ps:num(r.ps,0,100,D.ps),pk:num(r.pk,0,100,D.pk),pb:num(r.pb,0,100,D.pb),pn:Math.round(num(r.pn,1,24,D.pn)),pr:5,ns:num(r.ns,0,100,D.ns),nt:num(r.nt,0,100,D.nt),nw:num(r.nw,0,100,D.nw)},
+    pl:PLANS[x.pl]?x.pl:'qa',y:[20,30,40].indexOf(Number(x.y))>=0?Number(x.y):30,g:Math.round(num(x.g,0,5,0)),r2:num(x.r2,0,20,2.275),
+    s:{a1:str(s.a1,20),a2:str(s.a2,20),a3:str(s.a3,20),ap:str(s.ap,20),kt:str(s.kt,30),ks:str(s.ks,30),ko:str(s.ko,20),ev:str(s.ev,40)},
+    a:{n:str(a.n,30),ph:str(a.ph,30),l:str(a.l,120)}};
+}
+function migrateV1(o){
+  var R=o.r,rows,m=o.m==='new'?'n':'p',t=o.t,base;
+  if(m==='p'){
+    base=R.pd+R.ps;rows=[['d','',R.pd],['s','',r2n(base)],['k','',R.pk]];
+    for(var i=0;i<R.pn;i++)rows.push(['g','',r2n(R.pb/R.pn)]);
+    rows.push(['r','',5]);rows.push(['b','',Math.max(0,r2n(100-(R.pd+R.ps+R.pk+R.pb+R.pr)))]);
+  }else{
+    base=R.ns;rows=[(t&&Math.abs(Math.round(t*r2n(o.dep/t*100)/100)-o.dep)>1?['d','',r2n(o.dep/t*100),o.dep]:['d','',t?r2n(o.dep/t*100):0]),['s','',R.ns],['u','',r2n(R.nt/2)],['t','',r2n(R.nw+R.nt-r2n(R.nt/2))],['b','',Math.max(0,r2n(100-(R.ns+R.nt+R.nw)))]];
+  }
+  if(o.sg!==Math.round(t*base/100))rows[1].push(o.sg);
+  return {p:o.p,c:o.c,u:o.u,k:o.k,t:o.t,dep:o.dep,m:m,sg:1,hd:0,s:rows,pl:o.pl,y:o.y,g:o.g,r2:o.r2,a:[o.a.n,o.a.ph,o.a.l]};
+}
+function encode(data){var d=normalize(data),json=JSON.stringify(d);var cs=sha256(SALT3+'|'+json).slice(0,10);return {json:json,cs:cs,d:LZString.compressToEncodedURIComponent(json)+'.'+cs};}
+function decode(raw){
+  try{
+    if(!raw)return null;var i=raw.lastIndexOf('.');if(i<1)return null;
+    var p=raw.slice(0,i),cs=raw.slice(i+1);if(!/^[0-9a-f]{10}$/.test(cs))return null;
+    var json=LZString.decompressFromEncodedURIComponent(p);if(!json)return null;if(LZString.compressToEncodedURIComponent(json)!==p)return null;
+    var obj=JSON.parse(json);if(!obj||typeof obj!=='object')return null;
+    if(obj.v===3){if(sha256(SALT3+'|'+json).slice(0,10)!==cs)return null;var n=normalize(obj);if(JSON.stringify(n)!==json)return null;return {data:n,cs:cs,ver:3}}
+    if(obj.v===1){if(sha256(SALT1+'|'+json).slice(0,10)!==cs)return null;var n1=normalizeV1(obj);if(JSON.stringify(n1)!==json)return null;return {data:normalize(migrateV1(n1)),cs:cs,ver:1}}
+    return null;
+  }catch(e){return null}
+}
+function rawParam(name){var q=location.search.slice(1).split('&');for(var i=0;i<q.length;i++){var kv=q[i];var j=kv.indexOf('=');var k=j<0?kv:kv.slice(0,j);if(k===name){var v=j<0?'':kv.slice(j+1);try{return decodeURIComponent(v)}catch(e){return '\u0000bad'}}}return null}
+var mem={};
+function load(key){if(!key)return {};try{var s=localStorage.getItem(key);return s?JSON.parse(s):{}}catch(e){return mem[key]||(mem[key]={})}}
+function save(key,st){if(!key)return;try{localStorage.setItem(key,JSON.stringify(st))}catch(e){mem[key]=st}}
+/* ---------- 房貸計算：分段利率，利率變動或寬限期結束時，以剩餘本金、剩餘期數重算月付 ---------- */
+function rateAt(segs,m){for(var i=0;i<segs.length;i++){if(m<=segs[i].to)return segs[i].r}return segs[segs.length-1].r}
+function mortgage(P,years,grace,segs){
+  var n=years*12,g=Math.min(grace*12,n-1),B=P,ph=[],pay=null,prevRate=null,prevType=null,ti=0,tp=0;
+  for(var m=1;m<=n;m++){
+    var rate=rateAt(segs,m),r=rate/100/12,type=m<=g?'io':'am',p,it=B*r;
+    if(type==='io'){p=it}else{if(pay===null||prevType==='io'||rate!==prevRate){var left=n-m+1;pay=r===0?B/left:B*r/(1-Math.pow(1+r,-left))}p=pay}
+    var pr=type==='io'?0:p-it;B-=pr;ti+=it;tp+=p;
+    var last=ph[ph.length-1];
+    if(last&&last.type===type&&last.rate===rate){last.to=m}else{ph.push({from:m,to:m,type:type,rate:rate,pay:p})}
+    prevRate=rate;prevType=type;
+  }
+  return {phases:ph,totalInterest:ti,totalPaid:tp};
+}
+function planSegs(plan,rates){return PLANS[plan].seg.map(function(s,i){return {to:s.to,r:n0(rates[i]),l:s.l}})}
+function defaultRates(plan,d){var s=PLANS[plan].seg.map(function(x){return x.r});if(plan==='qa')s[s.length-1]=d.r2;return s}
+/* ---------- 圖示 ---------- */
+var I={
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
+  doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
+  coin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg>',
+  bank:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg>',
+  key:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg>',
+  trail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h7a3 3 0 010 6h-4a3 3 0 000 6h7"/></svg>',
+  calc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11v6M8 15h2M12 15h2M8 18h6"/></svg>',
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5s6-3.5 8.2-6c1.2-1.4 1.8-2.9 1.8-4.6C22 6.6 17.5 3 12 3z"/></svg>',
+  logo:'<svg viewBox="0 0 24 24" fill="none" stroke="#C59B6D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5h17"/><path d="M6 20.5V9.5l6-5 6 5v11"/><path d="M10 20.5v-5h4v5"/><path d="M12 4.5V2.5"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3M12 14v3"/></svg>'
+};
+
+function checklist(list,st){
+  return '<ul class="chk">'+list.map(function(it){var on=!!(st.checks&&st.checks[it[0]]);
+    return '<li><label><input type="checkbox" data-chk="'+it[0]+'"'+(on?' checked':'')+'><span class="box">'+I.check+'</span><span class="tx"><b>'+it[1]+'</b>'+(it[2]?'<span>'+it[2]+'</span>':'')+'</span></label></li>'}).join('')+'</ul>';
+}
+function prog(list,st){var c=0;list.forEach(function(it){if(st.checks&&st.checks[it[0]])c++});return {c:c,n:list.length}}
+function meter(p){return '<div class="meter"><i style="width:'+(p.n?Math.round(p.c/p.n*100):0)+'%"></i></div>'}
+function sec(e,h,p){return '<div class="sec-h"><div><div class="e">'+e+'</div><h2>'+h+'</h2></div>'+(p?'<div class="prog">完成 '+p.c+' / '+p.n+'</div>':'')+'</div>'}
+function curHd(d,st){return st.hd!=null?st.hd:d.hd}
+function s1list(d,st){return curHd(d,st)?COPY.s1.one:COPY.s1.list}
+
+function viewPlan(d){
+  if(!d.im)return '';
+  return '<section class="plancard" id="plancard" aria-label="'+COPY.plan.title+'"'+(okImg[d.im]?'':' hidden')+'><div class="pc-h"><span class="pc-e">FLOOR PLAN</span><h3>'+COPY.plan.title+'</h3></div>'+
+   '<button type="button" class="pc-b" aria-label="'+COPY.plan.hint+'檢視格局圖"><img alt="'+COPY.plan.title+'" decoding="async"><span class="pc-hint">'+COPY.plan.hint+'</span></button></section>';
+}
+function viewOverview(d){
+  var C=calc(d),adv={n:d.a[0],ph:d.a[1],l:d.a[2]},ini=(adv.n||'顧').trim().charAt(0)||'顧';
+  var line=adv.l?(/^https?:\/\//i.test(adv.l)?adv.l:'https://line.me/ti/p/~'+encodeURIComponent(adv.l.replace(/^@?~?/,''))):'';
+  var tel=adv.ph?adv.ph.replace(/[^0-9+]/g,''):'';
+  var dpw=d.t?Math.min(100,C.own/d.t*100):0;
+  return '<header class="top"><div class="mark">'+I.logo+'</div><div style="min-width:0"><div class="eyebrow">PRIVATE CLIENT BOARD</div><h1>'+esc(d.p||'（未填建案名稱）')+'</h1></div></header>'+
+  '<section class="ov dark" aria-label="成交總覽"><div class="hello">專屬購屋進度看板</div><div class="who">'+esc(d.c||'貴賓')+'　您好</div>'+
+  '<div class="chips"><span class="chip"><i>戶別</i>'+esc(d.u||'—')+'</span><span class="chip"><i>車位</i>'+esc(d.k||'—')+'</span></div>'+
+  '<div class="price-l">成交總價</div><div class="price"><span class="big num">'+wanNum(d.t)+'</span><span class="u">萬</span></div><div class="price-nt num">'+nt(d.t)+'</div>'+
+  '<div class="split"><div class="bar" role="img" aria-label="自備款與貸款比例"><span style="width:'+dpw+'%"></span><span style="width:'+(100-dpw)+'%"></span></div>'+
+  '<div class="kv2"><div><div class="k"><span class="dot" style="background:#D9B88C"></span>自備款總額</div><div class="v num">'+wan(C.own)+'<small>'+pct(C.own,d.t)+'</small></div><div class="s num">'+nt(C.own)+'</div></div>'+
+  '<div><div class="k"><span class="dot" style="background:#5B6370"></span>預計貸款金額</div><div class="v num">'+wan(C.loan)+'<small>'+pct(C.loan,d.t)+'</small></div><div class="s num">'+nt(C.loan)+'</div></div></div>'+
+  '<div class="s" style="margin-top:10px;font-size:12.5px;color:#9E968B">'+COPY.ovNote+'</div>'+
+  (C.warn?'<div class="s" style="margin-top:6px;font-size:13px;color:#F0B48F">自備款＋貸款與總價差額 '+nt(C.amtDiff)+'，請與顧問確認</div>':'')+
+  '</div></section>'+
+  '<section class="adv" aria-label="專屬顧問"><div class="avatar">'+esc(ini)+'</div><div class="meta"><div class="role">YOUR ADVISOR・專屬顧問</div><div class="nm">'+esc(adv.n||'—')+'</div><div class="num" style="font-size:14.5px;color:#7C7469">'+esc(adv.ph||'')+'</div></div>'+
+  '<div class="btns">'+(tel?'<a class="btn btn-ink" href="tel:'+esc(tel)+'">'+I.phone+'撥打電話</a>':'')+(line?'<a class="btn btn-line" href="'+esc(line)+'" target="_blank" rel="noopener">'+I.chat+'LINE 聯繫</a>':'')+'</div></section>'+viewPlan(d);
+}
+function viewNav(st,d){
+  var names=['簽約準備','階段付款','房貸試算','完稅交屋'],lists=[s1list(d,st),null,COPY.s3.list,COPY.s4.list];
+  return '<nav class="nav" aria-label="購屋四階段"><div class="nav-in" role="tablist">'+names.map(function(n,i){var p=lists[i]?prog(lists[i],st):null;var done=p&&p.c===p.n;
+    return '<button type="button" class="tab" role="tab" data-step="'+(i+1)+'" aria-selected="'+(st.step===i+1)+'"><span class="n">STEP '+(i+1)+'</span><span class="t">'+n+'</span>'+(p?'<span class="pd'+(done?' done':'')+'"></span>':'')+'</button>'}).join('')+'</div></nav>';
+}
+function step1(d,st){
+  var C=calc(d),hd=curHd(d,st),list=s1list(d,st),p=prog(list,st),due=C.due,K=COPY.s1;
+  var f=d.sg===1?'＝ 簽約金（含已付訂金） '+nt(C.sign)+' − 已付訂金 '+nt(d.dep):'＝ 簽約金（另外支付） '+nt(C.sign)+(d.dep>0?'<br>已付訂金 '+nt(d.dep)+' 另計':'');
+  return sec('STEP 1・SIGNING','簽約準備',p)+
+  '<div class="card"><h3><span class="ic">'+I.coin+'</span>'+K.dueTitle+'</h3><p class="sub">'+(d.sg===1?K.dueSubInc:K.dueSubSep)+'</p>'+
+  '<div class="hl"><div class="l">簽約當日應補</div><div class="v num" data-out="due">'+wanNum(Math.max(0,due))+'<small>萬</small></div><div class="f num"><b>'+nt(Math.max(0,due))+'</b><br>'+f+'</div></div>'+
+  (due<0?'<div class="warnbox">'+K.negWarn+'</div>':'')+'<div class="note">'+K.dueNote+'</div></div>'+
+  '<div class="card"><h3><span class="ic">'+I.key+'</span>'+K.modeTitle+'</h3><p class="sub">'+K.modeSub.replace('{m}',d.hd?K.modeSame:K.modeSep)+'</p>'+
+  '<div class="seg" role="group"><button type="button" data-hd="0" aria-pressed="'+(hd===0)+'">'+K.modeSep+'</button><button type="button" data-hd="1" aria-pressed="'+(hd===1)+'"><span class="nw">'+K.modeSame+'</span></button></div></div>'+
+  '<div class="card"><h3><span class="ic">'+I.pen+'</span>'+(hd?K.oneTitle:K.listTitle)+'</h3><p class="sub">'+(hd?K.oneSub:K.listSub)+'</p>'+meter(p)+checklist(list,st)+'</div>';
+}
+function step2(d,st){
+  var C=calc(d),Z=COPY.s2,m=d.m,DS=Object.assign({},Z.desc[m]);
+  var zeroEng=(m==='p'&&!C.rows.some(function(r){return (r.ty==='k'||r.ty==='g')&&r.pc>0})&&C.rows.some(function(r){return r.ty==='l'&&r.pc>0}));
+  if(zeroEng)DS.d=Z.desc.p.dB;
+  if(m==='n'&&d.sg!==1){DS.d=Z.desc.n.dSep;DS.s=Z.desc.n.sSep}
+  var noteP=zeroEng?Z.notePreB:Z.notePre;
+  var vis=C.rows.filter(function(r){return r.pc>0||r.ov!=null||r.ty==='b'||r.ty==='r'});
+  var diffMsg=(m==='n'?Z.diffNew:Z.diffPre).replace('{p}',Math.abs(C.pcDiff)).replace('{a}',comma(Math.abs(C.amtDiff)));
+  var cc=C.cc.map(function(v,i){return '<li><span>'+CONFIG.ccLabels[m][i]+'</span><b class="num">'+(v>0?nt(v):Z.ccEmpty)+'</b></li>'}).join('');
+  return sec('STEP 2・PAYMENTS','階段付款拆解')+
+  '<div class="card"><h3><span class="ic">'+I.coin+'</span>'+Z.title+'</h3><p class="sub">'+(m==='p'?Z.subPre:Z.subNew)+'</p>'+
+  '<div class="note" style="margin-top:0"><span class="pill">'+CONFIG.presetTag+'</span>　'+(m==='p'?noteP:Z.noteNew)+'</div>'+
+  '<ol class="tl">'+vis.map(function(r){var inc0=(r.ty==='d'&&d.sg===1);var ds=inc0?Z.incDesc:(DS[r.ty]||'');
+    return '<li class="'+(r.ty==='b'?'loan':'')+(inc0?' muted':'')+'"><div class="nm">'+esc(r.nm)+(r.ty==='g'&&r.nm!=='工程期款'?'<span class="tg">工程期款</span>':'')+'<span class="pc num">'+r.pc+'%</span>'+(r.ty==='r'?' <span class="pill">法定・鎖定</span>':'')+'</div><div class="am num">'+wan(r.amt)+'</div><div class="ds">'+ds+'<span class="ntv num">'+nt(r.amt)+'</span></div></li>'}).join('')+'</ol>'+
+  '<div class="sumrow"><span>自備款合計</span><b class="num">'+nt(C.own)+'（'+pct(C.own,d.t)+'）</b></div>'+
+  '<div class="sumrow" style="margin-top:8px"><span>銀行貸款</span><b class="num">'+nt(C.loan)+'（'+pct(C.loan,d.t)+'）</b></div>'+
+  (C.warn?'<div class="warnbox" data-warn="1">'+diffMsg+'</div>':'')+
+  '<div class="cc"><div class="cc-h">'+Z.ccTitle+'</div><div class="cc-s">'+(m==='p'?Z.ccSubPre:Z.ccSub)+'</div><ul class="cc-l">'+cc+'</ul><div class="sumrow"><span>代收款預估合計</span><b class="num" data-out="cc">'+(C.ccT>0?nt(C.ccT):Z.ccEmpty)+'</b></div><div class="note">'+Z.ccNote+'</div></div></div>'+
+  '<div class="card"><h3><span class="ic">'+I.trail+'</span>'+Z.trailTitle+'</h3><p class="sub">'+Z.trailSub+'</p><ol class="steps">'+Z.trail.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol><div class="note">'+Z.trailNote+'</div></div>';
+}
+function step3(d,st){
+  var c=st.calc,P=PLANS[c.plan],K=COPY.s3,p=prog(K.list,st),L=calc(d).loan;
+  var rateFields=P.seg.map(function(s,i){return '<div class="rf"><div class="lb2">'+s.l+'</div><div class="rate"><input type="number" inputmode="decimal" step="0.001" min="0" max="20" data-rate="'+i+'"'+(c.plan==='qa'&&i===4?' data-qa7="1" min="'+c.rates[3]+'"':'')+' value="'+c.rates[i]+'" aria-label="'+s.l+'利率"><span class="pc">%</span></div></div>'}).join('');
+  return sec('STEP 3・MORTGAGE','銀行對保與房貸試算',p)+
+  '<div class="card" id="calc"><h3><span class="ic">'+I.calc+'</span>房貸試算</h3><p class="sub">貸款本金已帶入：<b class="num" style="color:#1E2229">'+nt(L)+'</b>（'+wan(L)+'）</p>'+
+  '<div class="plans">'+Object.keys(PLANS).map(function(k){return '<button type="button" class="plan" data-plan="'+k+'" aria-pressed="'+(c.plan===k)+'"><span class="pn">'+PLANS[k].short+'</span><span class="ps">'+PLANS[k].sub+'</span><span class="pr">'+PLANS[k].tag+'</span></button>'}).join('')+'</div>'+
+  '<div class="pinfo"><div class="pf">'+P.full+'</div><ul class="dots">'+P.desc.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'+(P.alert?'<div class="warnbox"><b>⚠ </b>'+P.alert+'</div>':'')+'</div>'+
+  '<div class="fld"><div class="lb"><span>'+(P.seg.length>1?'分段利率（可自行修改）':'年利率（可自行修改）')+'</span><em>參考／起，實際依銀行核定</em></div><div class="rfs'+(P.seg.length>1?' multi':'')+'">'+rateFields+'</div></div>'+
+  (P.seg.length>1?'<div class="note" id="qaNote">第 7 年起利率僅在基準利率調整時修改；不得低於第 6 年利率（目前 '+c.rates[3]+'%），輸入較低時會自動校正為第 6 年利率。</div>':'')+
+  '<div class="fld"><div class="lb"><span>貸款年限</span></div><div class="seg">'+[20,30,40].map(function(y){return '<button type="button" data-years="'+y+'" aria-pressed="'+(c.y===y)+'">'+y+' 年</button>'}).join('')+'</div></div>'+
+  '<div class="fld"><div class="lb"><span>寬限期（只繳息）</span>'+(P.noGrace?'<em>此方案依央行規定不得有寬限期</em>':'<em>實際依銀行核定</em>')+'</div><div class="seg">'+[0,1,2,3,4,5].map(function(g){return '<button type="button" data-grace="'+g+'" aria-pressed="'+(c.g===g)+'"'+(P.noGrace&&g>0?' disabled':'')+'>'+g+(g?' 年':'')+'</button>'}).join('')+'</div></div>'+
+  '<div id="calcres">'+calcResult(d,c)+'</div></div>'+
+  '<div class="card"><h3><span class="ic">'+I.bank+'</span>'+K.docTitle+'</h3><p class="sub">'+K.docSub+'</p>'+meter(p)+checklist(K.list,st)+'<div class="note">'+K.docNote+'</div></div>';
+}
+function calcResult(d,c){
+  var P=PLANS[c.plan],g=P.noGrace?0:c.g,segs=planSegs(c.plan,c.rates),C=calc(d),L=C.loan;
+  var M=mortgage(L,c.y,g,segs),io=M.phases.filter(function(x){return x.type==='io'}),am=M.phases.filter(function(x){return x.type==='am'});
+  var h='<div class="res"><div class="t"><div class="l">寬限期內每月應繳<br>（只繳利息）</div>'+(io.length?'<div class="v num" data-out="io">'+comma(io[0].pay)+'<small>元</small></div><div class="s">第 '+io[0].from+'–'+io[0].to+' 月・'+io[0].rate+'%'+(io.length>1?'；之後依分段利率調整':'')+'</div>':'<div class="v" data-out="io">—</div><div class="s">'+(P.noGrace?'此方案無寬限期':'未選擇寬限期')+'</div>')+'</div>'+
+    '<div class="t lite"><div class="l">'+(g?'寬限期後每月應繳':'每月應繳')+'<br>（本息平均攤還）</div><div class="v num" data-out="am">'+comma(am[0].pay)+'<small>元</small></div><div class="s">第 '+am[0].from+'–'+am[0].to+' 月・'+am[0].rate+'%'+(am.length>1?'；之後依分段利率重算':'')+'</div></div></div>';
+  h+='<div class="phases"><table><thead><tr><th>期間</th><th>利率</th><th>方式</th><th class="r">每月應繳</th></tr></thead><tbody>'+M.phases.map(function(x){return '<tr><td class="num">第 '+x.from+'–'+x.to+' 月</td><td class="num">'+x.rate+'%</td><td>'+(x.type==='io'?'只繳息':'本息攤還')+'</td><td class="r num" data-phase>'+comma(x.pay)+' 元</td></tr>'}).join('')+'</tbody></table></div>';
+  h+='<div class="sumrow"><span>試算總利息</span><b class="num" data-out="ti">'+nt(M.totalInterest)+'</b></div>';
+  if(P.maxLtv&&d.t&&L/d.t*100>P.maxLtv+1e-9)h+='<div class="warnbox">本案預計貸款成數 '+pct(L,d.t)+'，高於此方案央行規定最高 7 成（約 '+nt(d.t*0.7)+'）；實際可貸金額依銀行核定。</div>';
+  h+='<div class="note">※ 試算採本息平均攤還；分段利率於利率變動時，以剩餘本金、剩餘期數重新計算月付。金額四捨五入至元，僅供參考。'+CONFIG.rateNote+'</div><div class="note">'+CONFIG.cbcNote+'</div>';
+  return h;
+}
+function step4(d,st){
+  var K=COPY.s4,p=prog(K.list,st);
+  function reminder(no,o,extra){return '<div class="right" style="margin-top:'+(no==='01'?'8':'10')+'px"><div class="no">REMINDER '+no+'</div><h4>'+o.h+'</h4>'+(extra||'')+(o.li?'<ul>'+o.li.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>':'')+(o.basis?'<p class="basis">'+o.basis+'</p>':'')+'</div>'}
+  var r3=K.r3,tbl='<div class="phases" style="margin-top:6px"><table><thead><tr><th>持有期間</th><th class="r">稅率</th></tr></thead><tbody>'+r3.rates.map(function(x){return '<tr><td>'+x[0]+'</td><td class="r">'+x[1]+'</td></tr>'}).join('')+'</tbody></table></div>';
+  return sec('STEP 4・HANDOVER','完稅交屋',p)+
+  '<div class="card"><h3><span class="ic">'+I.doc+'</span>'+K.sealTitle+'</h3><p class="sub">'+K.sealSub+'</p>'+meter(p)+checklist(K.list,st)+'<div class="note">'+K.sealNote+'</div></div>'+
+  '<div class="card"><h3><span class="ic">'+I.coin+'</span>'+K.cashTitle+'</h3><p class="sub">'+K.cashSub+'</p><ul class="dots">'+K.cash.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>'+
+  '<div class="card"><h3><span class="ic">'+I.home+'</span>'+K.taxTitle+'</h3>'+reminder('01',K.r1)+reminder('02',K.r2)+reminder('03',{h:r3.h,li:r3.li},tbl)+'<p class="basis" style="margin-top:10px">'+K.taxNote+'</p></div>';
+}
+var STEPS=[null,step1,step2,step3,step4];
+/* ---------- 格局圖放大檢視（雙指縮放、拖曳、雙擊） ---------- */
+function openViewer(src){
+  if(document.querySelector('.pv'))return;
+  var keep=document.body.style.overflow;
+  var ov=document.createElement('div');ov.className='pv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label',COPY.plan.title+'放大檢視');
+  ov.innerHTML='<div class="pv-bar"><span class="pv-t">'+COPY.plan.title+'</span><div class="pv-b"><button type="button" data-z="out" aria-label="縮小">－</button><button type="button" data-z="in" aria-label="放大">＋</button><button type="button" data-z="reset">還原</button><button type="button" class="pv-x" data-z="close">關閉</button></div></div><div class="pv-stage"><img class="pv-img" alt="'+COPY.plan.title+'" draggable="false"></div><div class="pv-hint">'+COPY.plan.viewer+'</div>';
+  document.body.appendChild(ov);document.body.style.overflow='hidden';
+  var stg=ov.querySelector('.pv-stage'),img=ov.querySelector('.pv-img'),s=1,x=0,y=0,pts={},d0=0,s0=1,lastTap=0,down=null;
+  function clamp(){if(s<=1){x=0;y=0;return}var mx=Math.max(0,(img.offsetWidth*s-stg.clientWidth)/2),my=Math.max(0,(img.offsetHeight*s-stg.clientHeight)/2);x=Math.min(mx,Math.max(-mx,x));y=Math.min(my,Math.max(-my,y))}
+  function apply(){clamp();img.style.transform='translate('+x+'px,'+y+'px) scale('+s+')'}
+  function zoom(v){s=Math.min(6,Math.max(1,v));apply()}
+  function onKey(e){if(e.key==='Escape')close()}
+  function close(){document.removeEventListener('keydown',onKey);if(ov.parentNode)ov.parentNode.removeChild(ov);document.body.style.overflow=keep}
+  function dist(){var k=Object.keys(pts);if(k.length<2)return 0;var a=pts[k[0]],b=pts[k[1]];return Math.sqrt((a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y))}
+  img.onerror=close;img.onload=apply;img.src=src;
+  document.addEventListener('keydown',onKey);
+  ov.querySelector('.pv-b').onclick=function(e){var z=e.target.dataset&&e.target.dataset.z;if(z==='close')close();else if(z==='in')zoom(s*1.5);else if(z==='out')zoom(s/1.5);else if(z==='reset'){s=1;apply()}};
+  stg.addEventListener('pointerdown',function(e){try{stg.setPointerCapture(e.pointerId)}catch(_){}pts[e.pointerId]={x:e.clientX,y:e.clientY};down={x:e.clientX,y:e.clientY,t:Date.now(),n:Object.keys(pts).length};if(Object.keys(pts).length===2){d0=dist();s0=s}});
+  stg.addEventListener('pointermove',function(e){var p=pts[e.pointerId];if(!p)return;var n=Object.keys(pts).length;
+    if(n>=2){p.x=e.clientX;p.y=e.clientY;var dd=dist();if(d0>0){s=Math.min(6,Math.max(1,s0*dd/d0));apply()}}
+    else if(s>1){x+=e.clientX-p.x;y+=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;apply()}else{p.x=e.clientX;p.y=e.clientY}});
+  function up(e){var n=Object.keys(pts).length;delete pts[e.pointerId];
+    if(n===1&&down&&down.n===1&&Math.abs(e.clientX-down.x)<8&&Math.abs(e.clientY-down.y)<8&&Date.now()-down.t<300){var now=Date.now();if(now-lastTap<320){zoom(s>1?1:2.5);lastTap=0}else lastTap=now}
+    d0=0;s0=s}
+  stg.addEventListener('pointerup',up);stg.addEventListener('pointercancel',up);
+  stg.addEventListener('wheel',function(e){e.preventDefault();zoom(s*Math.exp(-e.deltaY*0.0015))},{passive:false});
+  ov.__get=function(){return {s:s,x:x,y:y}};
+  var cb=ov.querySelector('.pv-x');if(cb)cb.focus();
+}
+/* ---------- 客戶端畫面 ---------- */
+function setupPlan(root,d){
+  var card=root.querySelector('#plancard');if(!card||!d.im)return;
+  var img=card.querySelector('img');
+  img.onload=function(){okImg[d.im]=1;card.hidden=false};
+  img.onerror=function(){delete okImg[d.im];if(card.parentNode)card.parentNode.removeChild(card)};
+  img.src=d.im;
+  card.querySelector('.pc-b').onclick=function(){openViewer(d.im)};
+}
+function mountClient(root,d,key,opts){
+  opts=opts||{};
+  var st=opts.state||load(key);
+  if(!st.step||st.step<1||st.step>4)st.step=1;st.checks=st.checks||{};
+  if(!st.calc||!PLANS[st.calc.plan]||!st.calc.rates||st.calc.rates.length!==PLANS[st.calc.plan].seg.length){var P0=PLANS[d.pl];st.calc={plan:d.pl,rates:defaultRates(d.pl,d),y:d.y,g:P0.noGrace?0:Math.min(d.g,P0.maxGrace||5)}}
+  function persist(){if(!opts.state)save(key,st)}
+  function panel(){return STEPS[st.step](d,st)}
+  root.innerHTML='<div class="wrap">'+(opts.banner||'')+'<div class="cv"><aside class="side">'+viewOverview(d)+'</aside><main><div id="navslot">'+viewNav(st,d)+'</div><section class="panel" id="panel" role="tabpanel">'+panel()+'</section>'+
+    '<footer class="foot"><b>說明</b>　'+COPY.foot+CONFIG.checked+'。'+(opts.locked?'<br>'+COPY.footLocked:'')+'</footer></main></div></div>';
+  setupPlan(root,d);
+  function rePanel(anim){var pn=root.querySelector('#panel');pn.innerHTML=panel();if(anim){pn.classList.remove('enter');void pn.offsetWidth;pn.classList.add('enter')}root.querySelector('#navslot').innerHTML=viewNav(st,d)}
+  root.onclick=function(e){
+    var t=e.target.closest('button');if(!t||!root.contains(t))return;
+    if(t.dataset.step){st.step=+t.dataset.step;persist();rePanel(true);var nv=root.querySelector('.nav');if(!opts.state&&nv){var y=nv.getBoundingClientRect().top+window.scrollY;if(window.scrollY>y)window.scrollTo(0,y)}return}
+    if(t.dataset.hd!=null&&t.dataset.hd!==''){st.hd=+t.dataset.hd;persist();rePanel(false);return}
+    if(t.dataset.plan){var P=PLANS[t.dataset.plan];st.calc.plan=t.dataset.plan;st.calc.rates=defaultRates(t.dataset.plan,d);if(P.noGrace)st.calc.g=0;persist();rePanel(false);return}
+    if(t.dataset.years){st.calc.y=+t.dataset.years;persist();rePanel(false);return}
+    if(t.dataset.grace!=null&&t.dataset.grace!==''){st.calc.g=+t.dataset.grace;persist();rePanel(false);return}
+  };
+  root.onchange=function(e){var t=e.target;if(t.dataset&&t.dataset.chk){if(t.checked)st.checks[t.dataset.chk]=true;else delete st.checks[t.dataset.chk];persist();
+    var card=t.closest('.card');var all=card.querySelectorAll('input[data-chk]'),c=0;all.forEach(function(x){if(x.checked)c++});var m=card.querySelector('.meter i');if(m)m.style.width=Math.round(c/all.length*100)+'%';
+    var pr=root.querySelector('.sec-h .prog');if(pr)pr.textContent='完成 '+c+' / '+all.length;root.querySelector('#navslot').innerHTML=viewNav(st,d)}};
+  root.oninput=function(e){var t=e.target;if(t.dataset&&t.dataset.rate!=null&&t.dataset.rate!==''){var v=parseFloat(t.value),i=+t.dataset.rate;if(isFinite(v)&&v>=0&&v<=20){var qa=st.calc.plan==='qa';if(qa&&i===4&&v<st.calc.rates[3]){v=st.calc.rates[3]}if(qa&&i===3&&st.calc.rates[4]<v){st.calc.rates[4]=v}st.calc.rates[i]=v;persist();var rs=root.querySelector('#calcres');if(rs)rs.innerHTML=calcResult(d,st.calc)}}};
+  root.addEventListener('change',function(e){var t=e.target;if(t.dataset&&t.dataset.rate!=null&&t.dataset.rate!==''){var box=t.closest('.card');var ins=box.querySelectorAll('input[data-rate]');st.calc.rates.forEach(function(x,i){if(ins[i])ins[i].value=x});var q7=box.querySelector('input[data-qa7]');if(q7){q7.min=st.calc.rates[3];var nt0=box.querySelector('#qaNote');if(nt0)nt0.textContent='第 7 年起利率僅在基準利率調整時修改；不得低於第 6 年利率（目前 '+st.calc.rates[3]+'%），輸入較低時會自動校正為第 6 年利率。'}}});
+  return st;
+}
+/* ---------- 連結無效 ---------- */
+function mountInvalid(root){
+  document.title='連結無效｜專屬購屋看板';
+  root.innerHTML='<div class="wrap"><div class="inv"><div class="card"><div class="seal">'+I.lock+'</div><div style="font-size:11.5px;letter-spacing:.32em;color:#A87F53;font-weight:700">LINK UNAVAILABLE</div><h2>連結無效</h2><p>此連結內容不完整或已被更動，<br>為保護您的資料，頁面暫不顯示。</p><p style="font-size:14px;color:#7C7469">請向您的專屬顧問索取新的專屬連結。</p></div></div></div>';
+}
+/* ---------- 後台 ---------- */
+var ADRAFT='vipboard:v3:admin-draft';
+function toData(S){return {v:3,p:S.p,c:S.c,u:S.u,k:S.k,im:S.im,t:S.t,dep:S.dep,m:S.m,sg:S.sg,hd:S.hd,
+  s:S.rows.map(function(r){var a=[r.ty,r.nm,r.pc];if(r.ov!=null)a.push(r.ov);return a}),cc:S.cc,pl:S.pl,y:S.y,g:S.g,r2:S.r2,a:[S.a.n,S.a.ph,S.a.l]}}
+function fromData(d,tp){return {p:d.p,c:d.c,u:d.u,k:d.k,im:d.im,t:d.t,dep:d.dep,m:d.m,tp:tp||(d.m==='n'?'n':'a'),sg:d.sg,hd:d.hd,
+  rows:d.s.map(function(r){return {ty:r[0],nm:r[1]||NAMES[r[0]],pc:r[2],ov:r.length>3?r[3]:null}}),cc:[0,1,2,3].map(function(i){return d.cc[i]||0}),
+  pl:d.pl,y:d.y,g:d.g,r2:d.r2,a:{n:d.a[0],ph:d.a[1],l:d.a[2]}}}
+function rowsFromTpl(tp){return tplRows(tp).map(function(r){return {ty:r[0],nm:r[1]||NAMES[r[0]],pc:r[2],ov:null}})}
+function applySg(rows,toInc){var d=null,s=null;rows.forEach(function(r){if(r.ty==='d')d=r;if(r.ty==='s')s=r});if(!d||!s)return;
+  if(toInc){s.pc=r2n(s.pc+d.pc)}else{s.pc=Math.max(0,r2n(s.pc-d.pc))}s.ov=null}
+function mountAdmin(root){
+  document.title='業務後台｜客戶專屬看板產生器';
+  var S;try{var sv=JSON.parse(localStorage.getItem(ADRAFT));S=fromData(normalize(sv.d),sv.tp)}catch(e){S=null}
+  if(!S||!S.p)S=fromData(DEMO,'a');
+  function inp(path,label,val,type,extra,hint){return '<label class="in"><span>'+label+'</span><input data-f="'+path+'" type="'+(type||'text')+'"'+(type==='number'?' inputmode="decimal"':'')+' value="'+esc(val)+'"'+(extra||'')+'>'+(hint?'<em class="hint" data-h="'+path+'"></em>':'')+'</label>'}
+  function sel(path,label,opts,cur){return '<label class="in"><span>'+label+'</span><select data-f="'+path+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(String(cur)===String(o[0])?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'}
+  root.innerHTML='<div class="wrap"><div class="adm-head"><div class="top" style="padding:0 0 10px"><div class="mark">'+I.logo+'</div><div><div class="eyebrow">SALES CONSOLE</div><h1 style="margin:0">客戶專屬看板產生器</h1></div></div><p>填寫後即時預覽（桌機在右側、手機在下方），完成後一鍵複製連結傳給客戶。<br><b style="color:#F0B48F">請勿填寫身分證字號、地址、生日等敏感個資。</b></p></div>'+
+  '<div class="adm-grid"><div class="form">'+
+  '<div class="card"><h3><span class="ic">'+I.home+'</span>客戶與建案</h3>'+inp('p','建案名稱',S.p)+inp('c','客戶稱謂 <i>（例：王先生）</i>',S.c)+'<div class="f2">'+inp('u','戶別',S.u)+inp('k','車位編號',S.k)+'</div>'+
+   inp('im','格局圖圖片網址 <i>（選填）</i>',S.im,'text',' placeholder="images/A3.jpg 或 https://…"')+'<div class="note">可填相對路徑（例：images/A3.jpg）或外部網址；留空或圖片無法載入時，客戶頁不顯示格局圖區塊。</div></div>'+
+  '<div class="card"><h3><span class="ic">'+I.coin+'</span>成交金額（元）</h3>'+inp('t','成交總價',S.t,'number',' min="0" step="10000"',1)+inp('dep','已付訂金',S.dep,'number',' min="0" step="10000"',1)+'</div>'+
+  '<div class="card"><h3><span class="ic">'+I.trail+'</span>付款結構</h3><p class="sub">'+CONFIG.presetTag+'；實際依本案付款明細表為準</p>'+
+   sel('m','付款模式',[['p','預售屋'],['n','新成屋']],S.m)+'<div id="tplbox"></div>'+
+   sel('sg','簽約金付款方式',[[0,'另外支付'],[1,'含已付訂金']],S.sg)+'<div class="note">選「含已付訂金」時，訂金已含於簽約金（簽約金成數請填含訂金的合計），簽約當日應補金額＝簽約金 − 已付訂金。</div>'+
+   '<div id="rowsbox"></div><div id="sumhint" class="note" role="status"></div><div id="addbox"></div></div>'+
+  '<div class="card"><h3><span class="ic">'+I.key+'</span>代收款預估（元）</h3><p class="sub">不計入成交總價與成數，作為交屋前現金緩衝參考；未填留空</p><div id="ccbox" class="f2"></div></div>'+
+  '<div class="card"><h3><span class="ic">'+I.doc+'</span>辦理方式</h3>'+sel('hd','客戶頁預設',[[0,COPY.s1.modeSep],[1,COPY.s1.modeSame]],S.hd)+'<div class="note">客戶端 STEP 1 也可自行切換查看。</div></div>'+
+  '<div class="card"><h3><span class="ic">'+I.calc+'</span>房貸預設</h3>'+sel('pl','預設方案',Object.keys(PLANS).map(function(k){return [k,PLANS[k].short+'（'+PLANS[k].tag+'）']}),S.pl)+
+   '<div class="f3">'+sel('y','年限',[[20,20],[30,30],[40,40]],S.y)+sel('g','寬限期（年）',[[0,0],[1,1],[2,2],[3,3],[4,4],[5,5]],S.g)+inp('r2','青安第 7 年起 %',S.r2,'number',' step="0.001" min="'+qaYear6()+'" id="f_r2"')+'</div>'+
+   '<div class="note" id="r2note"></div><div class="note">利率皆為參考／起，實際依銀行核定。各方案利率與說明集中在程式開頭 CONFIG 設定。</div></div>'+
+  '<div class="card"><h3><span class="ic">'+I.phone+'</span>顧問名片</h3><div class="f2">'+inp('a.n','顧問姓名',S.a.n)+inp('a.ph','電話',S.a.ph,'tel')+'</div>'+inp('a.l','LINE ID 或 LINE 連結',S.a.l)+'</div>'+
+  '<div class="card linkbox"><h3><span class="ic">'+I.key+'</span>客戶專屬連結</h3><p class="sub">連結內含檢查碼；內容被更動會顯示「連結無效」。</p><textarea id="linkout" readonly aria-label="客戶專屬連結"></textarea><div class="note" id="linklen"></div>'+
+   '<div class="row"><button type="button" class="btn btn-gold" id="b_copy">一鍵複製客戶專屬連結</button><a class="btn btn-ink" id="b_open" target="_blank" rel="noopener">開啟客戶頁</a></div><div class="toast" id="toast" role="status"></div>'+
+   '<button type="button" class="btn btn-ghost" id="b_reset" style="width:100%;margin-top:6px">重設為範例資料</button></div>'+
+  '</div><div class="prevcol"><div class="prev-h"><span>LIVE PREVIEW・即時預覽</span><span class="tag-ex">預覽</span></div><div class="prev" id="prev"></div></div></div></div>';
+  var prevState={},cur='',d;
+  function q(sel){return root.querySelector(sel)}
+  function renderTpl(){
+    q('#tplbox').innerHTML=S.m==='p'?'<div class="in"><span>預售屋範本（一鍵切換，會重設期程）</span><div class="seg tplseg"><button type="button" data-tpl="a" aria-pressed="'+(S.tp==='a')+'">'+CONFIG.tpl.a.label+'</button><button type="button" data-tpl="b" aria-pressed="'+(S.tp==='b')+'">'+CONFIG.tpl.b.label+'</button></div></div>':'';
+    q('#addbox').innerHTML=(S.m==='p'&&S.rows.some(function(r){return r.ty==='g'}))?'<button type="button" class="btn btn-ghost" data-act="addg" style="width:100%;margin-top:10px">＋ 新增工程期款</button>':'';
+    q('#ccbox').innerHTML=CONFIG.ccLabels[S.m].map(function(l,i){return inp('cc.'+i,l,S.cc[i]||'','number',' min="0" step="1000" placeholder="選填"')}).join('');
+  }
+  function renderRows(){
+    q('#rowsbox').innerHTML=S.rows.map(function(r,i){var lock=r.ty==='r',loan=r.ty==='b',inc0=(r.ty==='d'&&S.sg===1);
+      return '<div class="rw'+(inc0?' rw-inc':'')+'" data-i="'+i+'"><label class="in rw-n"><span>'+(r.ty==='g'?'工程期款・進度節點名稱':'期別／進度名稱')+(lock?' <i>（法定鎖定 5%）</i>':'')+(inc0?' <i>（已含於簽約金，不重複加總）</i>':'')+'</span><input data-r="nm" value="'+esc(r.nm)+'" maxlength="24"'+(loan?' disabled':'')+'></label>'+
+       '<label class="in rw-p"><span>成數 %</span><input data-r="pc" type="number" inputmode="decimal" step="0.01" min="0" max="100" value="'+r.pc+'"'+(lock?' disabled':'')+'></label>'+
+       '<label class="in rw-a"><span>金額 <b class="mk" hidden>手動</b></span><input data-r="am" type="number" inputmode="numeric" step="1" min="0"'+(lock?' disabled':'')+'></label>'+
+       '<div class="rw-x"><button type="button" class="btn btn-ghost sm" data-act="reset" hidden>回復自動</button>'+(r.ty==='g'?'<button type="button" class="btn btn-ghost sm" data-act="del">刪除此期</button>':'')+'</div></div>'}).join('');
+    syncRows();
+  }
+  function syncRows(){
+    var C=calc(d);
+    root.querySelectorAll('#rowsbox .rw').forEach(function(el,i){var cr=C.rows[i];if(!cr)return;var am=el.querySelector('[data-r=am]');if(document.activeElement!==am)am.value=cr.amt;
+      el.querySelector('.mk').hidden=(S.rows[i].ov==null);el.querySelector('[data-act=reset]').hidden=(S.rows[i].ov==null)});
+    var h='成數加總 '+r2n(100-C.pcDiff)+'%（自備款 '+r2n(C.ownPc)+'%＋銀行貸款 '+C.loanPc+'%）';
+    var hs=q('#sumhint');
+    if(C.warn){hs.className='warnbox';hs.innerHTML=h+'　<b>與 100% '+(C.pcDiff>0?'尚差 ':'超出 ')+Math.abs(C.pcDiff)+'%（約 NT$ '+comma(Math.abs(C.amtDiff))+'）</b>。'+(S.m==='n'?'可併入完稅款，或由自備款補足。':'請調整各期成數。')}else{hs.className='note';hs.textContent=h+'　✓ 合計 100%'}
+  }
+  function fixR2(final){var el=q('#f_r2'),raw=el.value,v=parseFloat(raw),m=qaYear6(),note=q('#r2note'),bad=(raw===''||!isFinite(v)||v<m);
+    if(final&&bad){el.value=m;S.r2=m;note.style.color='#B5653F';note.textContent='已自動校正：第 7 年起利率不得低於第 6 年利率（'+m+'%），已改為 '+m+'%。僅在基準利率調整時修改。'}
+    else if(bad){note.style.color='#B5653F';note.textContent='不得低於第 6 年利率（'+m+'%）；離開欄位後會自動校正為 '+m+'%。'}
+    else{note.style.color='';note.textContent='僅在基準利率調整時修改；不得低於第 6 年利率（'+m+'%）。輸入較低或留空時，離開欄位會自動校正為 '+m+'%。'}}
+  function hints(){[['t',d.t],['dep',d.dep]].forEach(function(h){var el=q('[data-h="'+h[0]+'"]');if(el)el.textContent='＝ '+wan(h[1])})}
+  function update(){
+    fixR2(false);d=normalize(toData(S));hints();try{localStorage.setItem(ADRAFT,JSON.stringify({tp:S.tp,d:d}))}catch(e){}
+    var enc=encode(d),base=location.href.split('?')[0].split('#')[0];cur=base+'?d='+enc.d;
+    q('#linkout').value=cur;q('#b_open').href=cur;q('#linklen').textContent='連結參數長度 '+enc.d.length+' 字元；完整網址 '+cur.length+' 字元';
+    prevState.calc=null;mountClient(q('#prev'),d,null,{state:prevState,locked:true});
+  }
+  var NUMF={t:1,dep:1,y:1,g:1,hd:1,sg:1,r2:1,'cc.0':1,'cc.1':1,'cc.2':1,'cc.3':1};
+  function setF(path,raw){var v=raw;if(NUMF[path]){v=raw===''?0:parseFloat(raw);if(!isFinite(v))v=0}
+    if(path.indexOf('cc.')===0)S.cc[+path.slice(3)]=v;else if(path.indexOf('a.')===0)S.a[path.slice(2)]=v;else S[path]=v}
+  var form=q('.form');
+  function onFld(e){var t=e.target;
+    if(t.dataset.r){var i=+t.closest('.rw').dataset.i,r=S.rows[i],k=t.dataset.r;
+      if(k==='nm')r.nm=t.value;
+      else if(k==='pc'){var v=parseFloat(t.value);r.pc=isFinite(v)?v:0;r.ov=null}
+      else if(k==='am'){if(t.value===''){r.ov=null}else{var a=parseFloat(t.value);r.ov=isFinite(a)?Math.max(0,Math.round(a)):null}}
+      update();syncRows();return}
+    var f=t.dataset.f;if(!f)return;
+    if(f==='m'&&e.type==='change'){S.m=t.value;S.tp=S.m==='n'?'n':'a';S.rows=rowsFromTpl(S.tp);if(S.sg===1)applySg(S.rows,true);renderTpl();renderRows();update();syncRows();return}
+    if(f==='sg'&&e.type==='change'){var ns=+t.value;if(ns!==S.sg){S.sg=ns;applySg(S.rows,ns===1)}renderRows();update();syncRows();return}
+    if(f==='m'||f==='sg')return;
+    setF(f,t.value);update();syncRows();
+  }
+  form.addEventListener('input',onFld);form.addEventListener('change',onFld);
+  form.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+    if(b.dataset.tpl){S.tp=b.dataset.tpl;S.rows=rowsFromTpl(S.tp);if(S.sg===1)applySg(S.rows,true);renderTpl();renderRows();update();syncRows();return}
+    var act=b.dataset.act;if(!act)return;var rw=b.closest('.rw'),i=rw?+rw.dataset.i:-1;
+    if(act==='reset'){S.rows[i].ov=null;update();syncRows()}
+    else if(act==='del'){S.rows.splice(i,1);renderTpl();renderRows();update();syncRows()}
+    else if(act==='addg'){var at=S.rows.findIndex(function(r){return r.ty==='l'||r.ty==='r'||r.ty==='b'});if(at<0)at=S.rows.length-1;S.rows.splice(at,0,{ty:'g',nm:'新進度節點',pc:0,ov:null});renderTpl();renderRows();update();syncRows()}
+  });
+  q('#f_r2').addEventListener('change',function(){fixR2(true);update()});
+  q('#f_r2').addEventListener('blur',function(){fixR2(true);update()});
+  q('#b_reset').onclick=function(){try{localStorage.removeItem(ADRAFT)}catch(e){}mountAdmin(root)};
+  q('#b_copy').onclick=function(){
+    var ta=q('#linkout'),toast=q('#toast');
+    function manual(){ta.focus();ta.select();try{ta.setSelectionRange(0,ta.value.length)}catch(e){}var ok=false;try{ok=document.execCommand('copy')}catch(e){}toast.style.color=ok?'#5E8B6E':'#B5653F';toast.textContent=ok?'已複製連結 ✓':'已選取連結文字，請長按或按 Ctrl+C 手動複製'}
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(cur).then(function(){toast.style.color='#5E8B6E';toast.textContent='已複製客戶專屬連結 ✓ 可直接貼到 LINE'},manual)}else manual();
+  };
+  d=normalize(toData(S));renderTpl();renderRows();update();syncRows();
+}
+/* ---------- 入口 ---------- */
+window.__vip={encode:encode,decode:decode,normalize:normalize,sha256:sha256,DEMO:DEMO,mortgage:mortgage,calc:calc,CONFIG:CONFIG,COPY:COPY,SALT3:SALT3};
+function boot(){
+  var root=document.getElementById('app');
+  var draw=rawParam('d'),admin=rawParam('admin');
+  if(draw!==null){
+    var r=decode(draw);
+    if(!r){mountInvalid(root);window.__mode='invalid';return}
+    document.title=(r.data.c?r.data.c+'｜':'')+'專屬購屋看板';
+    mountClient(root,r.data,'vipboard:v3:'+r.cs,{locked:true});window.__mode='client';window.__key='vipboard:v3:'+r.cs;window.__ver=r.ver;return;
+  }
+  if(admin==='1'){mountAdmin(root);window.__mode='admin';return}
+  var e=encode(DEMO);
+  var banner='<div class="demo-banner"><b>範例展示</b>　'+COPY.demoBanner+'<br><a href="?admin=1">進入業務後台（?admin=1）→</a></div>';
+  mountClient(root,DEMO,'vipboard:v3:demo-'+e.cs,{banner:banner});window.__mode='demo';window.__key='vipboard:v3:demo-'+e.cs;
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+window.__ready=true;
+})();
+</script>
+</body>
+</html>
