@@ -404,13 +404,13 @@ var COPY={
     notePreB:'預售屋（工程零付款）通常是「訂金＋簽約金（頭期款）→ 使照款 → 交屋保留款 → 貸款」。以上成數為範例預設，可依本案調整；實際各期成數與繳款日期，依本案付款明細表與契約約定為準。',
     noteNew:'新成屋常見付款節奏為「簽約 → 用印 → 完稅 → 交屋」。各期付款節點與價金收付方式，依本案付款明細表與契約約定為準。',
     desc:{
-      p:{d:'與簽約金、開工款合稱「頭期款」，頭期款不可貸款',dB:'與簽約金合稱「頭期款」，頭期款不可貸款',s:'簽約時支付；簽約當日應補金額見 STEP 1',k:'依建商開工通知繳付',g:'依已完成的工程進度付款，每次付款間隔 20 日以上（法定）',l:'取得使用執照後，依建商通知支付',r:'法定房地總價 5%，屬自備款，不從貸款扣；驗收瑕疵修繕、複驗合格後支付',b:'交屋時由承辦銀行撥付；實際成數依承辦銀行及主管機關最新規定為準'},
+      p:{d:'',dB:'',s:'簽約時支付；簽約當日應補金額見 STEP 1',k:'依建商開工通知繳付',g:'依已完成的工程進度付款，每次付款間隔 20 日以上（法定）',l:'取得使用執照後，依建商通知支付',r:'法定房地總價 5%',b:'交屋時由承辦銀行撥付；實際成數依承辦銀行及主管機關最新規定為準'},
       n:{d:'表達購買意願時支付的款項，與簽約金分開計算',s:'簽訂買賣契約時支付；簽約當日應補金額見 STEP 1',u:'備妥過戶所需證件、用印階段支付的款項',t:'繳納契稅、印花稅等稅款並辦理產權移轉登記階段支付的款項',b:'交屋時由承辦銀行撥付；實際成數依承辦銀行及主管機關最新規定為準'}
     },
     absTag:'餘額',
     wanNoteP:'各期金額皆以「萬元」為單位：貸款金額無條件捨去至萬元；訂金＋簽約金、開工款、各期工程款、使照款與交屋保留款（標示「餘額」的一期除外）無條件進位至萬元；標示「餘額」的一期以自備款餘額計算，各期合計等於成交總價。各期成數由金額換算，僅供參考。',
     manNote:'部分金額依本案付款明細表約定，各期合計仍等於成交總價。',
-    descRMan:'屬自備款，不從貸款扣；驗收瑕疵修繕、複驗合格後支付',
+    descRMan:'',
     wanNoteN:'各期金額皆以「萬元」為單位：貸款金額無條件捨去至萬元；訂金＋簽約金、用印款無條件進位至萬元；完稅款以自備款餘額計算，各期合計等於成交總價。各期成數由金額換算，僅供參考。',
     ccTitle:'代收款預估總額',
     ccNote:'代收款不計入房地成交總價，於交屋前後依實際單據結算，採多退少補',
@@ -753,7 +753,7 @@ function step2(d,st){
   '<div class="card" data-card="schedule"><h3><span class="ic">'+I.coin+'</span>'+Z.title+'</h3><p class="sub">'+(m==='p'?Z.subPre:Z.subNew)+'</p>'+
   '<div class="note" style="margin-top:0"><span class="pill">'+CONFIG.presetTag+'</span>　'+(m==='p'?noteP:Z.noteNew)+'</div>'+
   '<ol class="tl">'+vis.map(function(r){var ds=(r.ty==='r'&&r.ov!=null)?Z.descRMan:(DS[r.ty]||'');
-    return '<li class="'+(r.ty==='b'?'loan':'')+'"><div class="nm">'+esc(r.nm)+(r.ty==='g'&&r.nm!=='工程期款'?'<span class="tg">工程期款</span>':'')+'<span class="pc num">'+pcs(r.pc)+'</span>'+(r.ty==='r'&&r.ov==null?' <span class="pill">法定・鎖定</span>':'')+(r.abs?' <span class="pill pill-abs">'+Z.absTag+'</span>':'')+'</div><div class="am num">'+wan(r.amt)+'</div><div class="ds">'+ds+'<span class="ntv num">'+nt(r.amt)+'</span></div></li>'}).join('')+'</ol>'+
+    return '<li class="'+(r.ty==='b'?'loan':'')+'"><div class="nm">'+esc(r.nm)+(r.ty==='g'&&r.nm!=='工程期款'?'<span class="tg">工程期款</span>':'')+'<span class="pc num">'+pcs(r.pc)+'</span>'+''+(r.abs?' <span class="pill pill-abs">'+Z.absTag+'</span>':'')+'</div><div class="am num">'+wan(r.amt)+'</div><div class="ds">'+ds+'<span class="ntv num">'+nt(r.amt)+'</span></div></li>'}).join('')+'</ol>'+
   '<div class="sumrow"><span>自備款合計</span><b class="num">'+nt(C.own)+'（'+pct(C.own,d.t)+'）</b></div>'+
   '<div class="sumrow" style="margin-top:8px"><span>銀行貸款</span><b class="num">'+nt(C.loan)+'（'+pct(C.loan,d.t)+'）</b></div>'+
   '<div class="note" data-note="wan">'+(m==='n'?Z.wanNoteN:Z.wanNoteP)+(d.s.some(function(r){return r.length>3})?Z.manNote:'')+'</div>'+
