@@ -66,6 +66,7 @@ a{color:inherit}
 .adv .nm{font-family:var(--serif);font-size:19px;font-weight:600;word-break:break-word}
 .adv .btns{display:flex;gap:8px;flex:1 1 100%}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid transparent;font-weight:600;font-size:16px;text-decoration:none;cursor:pointer;transition:transform .15s ease,box-shadow .2s ease,background .2s}
+.btn:disabled,.btn.is-off{opacity:.45;cursor:not-allowed;pointer-events:none;box-shadow:none}
 .btn:active{transform:scale(.98)}
 .btn svg{width:18px;height:18px;flex:0 0 auto}
 .btn-gold{color:var(--ink);background:linear-gradient(180deg,#E8CFA7,#C59B6D);box-shadow:0 6px 16px rgba(197,155,109,.35),inset 0 1px 0 rgba(255,255,255,.5)}
@@ -322,6 +323,8 @@ a{color:inherit}
 .rw-abs{background:#FBF5EA}
 .rw-x .hint{margin-right:auto;font-style:normal;font-size:12.5px;color:#9E968B}
 .hl .f .nw{white-space:nowrap}
+.maps{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.maps .btn{width:100%;line-height:1.35;padding:10px 14px;text-align:center}
 </style>
 </head>
 <body>
@@ -341,12 +344,12 @@ var CONFIG={
   cbcNote:'央行與政府政策可能調整，貸款成數、寬限期與利率依承辦銀行及主管機關最新規定為準。',
   presetTag:'範例預設，可依本案調整',
   names:{d:'訂金',s:'簽約金',k:'開工款',g:'工程期款',l:'申請使照款',u:'用印款（備證款）',t:'完稅款',r:'交屋保留款',b:'銀行貸款'},
-  /* 付款範本：[類型,名稱(空字串＝預設名),成數]。v4 起金額一律整萬：訂金列金額＝後台「訂金」欄；簽約金列成數＝訂簽成數（訂金＋簽約金合計）；
+  /* 付款範本：[類型,名稱(空字串＝預設名),成數]。v5 起貸款成數預設 80%（預售屋範本 A 為配合自備款 20%，開工款與工程期款成數同步調為 1%）。v4 起金額一律整萬：訂金列金額＝後台「訂金」欄；簽約金列成數＝訂簽成數（訂金＋簽約金合計）；
      用印款列＝用印成數；銀行貸款列＝貸款成數；新成屋完稅款、預售最後一期有成數的開工款／工程期款／使照款以自備款餘額計算 */
   tpl:{
-    a:{label:'範本 A：工程按進度分期',rows:[['d','',0],['s','',10],['k','',5],['g','一樓底板完成',2.5],['g','五樓底板完成',2.5],['g','頂樓板完成',2.5],['g','外飾完成',2.5],['l','',0],['r','',5],['b','',70]]},
-    b:{label:'範本 B：工程零付款／使照款制',rows:[['d','',0],['s','',10],['l','',10],['r','',5],['b','',75]]},
-    n:{label:'新成屋',rows:[['d','',0],['s','',10],['u','',5],['t','',0],['b','',70]]}
+    a:{label:'範本 A：工程按進度分期',rows:[['d','',0],['s','',10],['k','',1],['g','一樓底板完成',1],['g','五樓底板完成',1],['g','頂樓板完成',1],['g','外飾完成',1],['l','',0],['r','',5],['b','',80]]},
+    b:{label:'範本 B：工程零付款／使照款制',rows:[['d','',0],['s','',10],['l','',5],['r','',5],['b','',80]]},
+    n:{label:'新成屋',rows:[['d','',0],['s','',10],['u','',5],['t','',0],['b','',80]]}
   },
   depDefault:100000,
   plans:{
@@ -380,21 +383,20 @@ var COPY={
   ovNote:'貸款金額為預計值，實際額度依銀行核定',
   s1:{
     dueTitle:'簽約當日應補金額',
-    dueSubAuto:'訂金＋簽約金合計（成交總價 × {p}%，無條件進位至萬元）扣除已付訂金，系統自動計算',
     dueSubManual:'依本案付款明細表的簽約金金額',
     dueNote:'金額依您的付款明細表為準。',
     negWarn:'已付訂金高於訂金＋簽約金合計，請與顧問確認差額處理方式。',
     modeTitle:'辦理方式',
-    modeSub:'顧問預設為「{m}」，可切換查看對應清單',
     modes:['簽約','對保','當天簽約對保'],
     signTitle:'簽約必備清單',signSub:'勾選後自動保存在本手機，下次開啟仍會保留',
     docTitle:'銀行對保文件',docSub:'勾選後自動保存在本手機，下次開啟仍會保留；與 STEP 3 清單同步',
-    sign:[['xfer','轉帳額度確認','確認網銀／臨櫃單日轉帳上限足以支付簽約當日應補金額'],['id','身分證','簽約人本人攜帶；如需代理簽約，請先洽承辦人員'],['seal','印章','簽約用印章即可']]
+    sign:[['id','身分證','簽約人本人攜帶；如需代理簽約，請先洽承辦人員'],['seal','印章','簽約用印章即可'],['rmt','匯款單',''],['red','訂購紅單',''],['tpl','合約書範本','']],
+    maps:[{t:'📍 找最近戶政事務所',u:'https://www.google.com/maps/search/%E6%88%B6%E6%94%BF%E4%BA%8B%E5%8B%99%E6%89%80'},{t:'📍 找最近國稅局／稅捐處',u:'https://www.google.com/maps/search/%E5%9C%8B%E7%A8%85%E5%B1%80'}]
   },
   docs:[{h:'基本應備文件',items:[['b1','戶籍謄本（全戶）（記事不省略）'],['b2','身分證'],['b3','健保卡'],['b4','收入證明（ex. 薪轉存摺、扣繳憑單等）'],['b5','資產證明（ex. 股票、基金、保單、定存）'],['b6','印章']]},
     {h:'國稅局申請項目',items:[['b7','所得清單'],['b8','財產清冊']]}],
   bank:{title:'匯款帳號',bankL:'銀行／分行',nameL:'戶名',accL:'帳號',btn:'一鍵複製帳號',ok:'已複製帳號 ✓',manual:'已選取帳號，請長按選取的文字後點「複製」',
-    note:'匯款前請再次核對戶名與帳號；如有疑問，請先與顧問確認。'},
+    note:'匯款前請再次核對戶名與帳號；如有疑問，請先與我聯繫。'},
   s2:{
     title:'付款期程',
     subPre:'預售屋付款期程',subNew:'新成屋付款期程',
@@ -407,6 +409,8 @@ var COPY={
     },
     absTag:'餘額',
     wanNoteP:'各期金額皆以「萬元」為單位：貸款金額無條件捨去至萬元；訂金＋簽約金、開工款、各期工程款、使照款與交屋保留款（標示「餘額」的一期除外）無條件進位至萬元；標示「餘額」的一期以自備款餘額計算，各期合計等於成交總價。各期成數由金額換算，僅供參考。',
+    manNote:'部分金額依本案付款明細表約定，各期合計仍等於成交總價。',
+    descRMan:'屬自備款，不從貸款扣；驗收瑕疵修繕、複驗合格後支付',
     wanNoteN:'各期金額皆以「萬元」為單位：貸款金額無條件捨去至萬元；訂金＋簽約金、用印款無條件進位至萬元；完稅款以自備款餘額計算，各期合計等於成交總價。各期成數由金額換算，僅供參考。',
     ccTitle:'代收款預估總額',
     ccNote:'代收款不計入房地成交總價，於交屋前後依實際單據結算，採多退少補',
@@ -463,7 +467,7 @@ function money(v){return '<span class="num">'+wan(v)+'</span>'}
 var SALT3='VIPB|2026|KEN-v3';
 /* ---------- 資料 ---------- */
 var PLANS=CONFIG.plans,NAMES=CONFIG.names,okImg={};
-var SALT4='VIPB|2026|KEN-v4',WAN=10000;
+var SALT4='VIPB|2026|KEN-v4',SALT5='VIPB|2026|KEN-v5',WAN=10000;
 function str(v,max){return String(v==null?'':v).replace(/[\u0000-\u001f]/g,'').slice(0,max||60)}
 function num(v,min,max,def){v=(v===''||v==null)?NaN:Number(v);if(!isFinite(v))v=def;return Math.min(max,Math.max(min,v))}
 function r2n(v){return Math.round(v*100)/100}
@@ -493,9 +497,9 @@ function normalizeV3(x){
     pl:PLANS[x.pl]?x.pl:'qa',y:[20,30,40].indexOf(Number(x.y))>=0?Number(x.y):30,g:Math.round(num(x.g,0,5,0)),r2:Math.max(qaYear6(),num(x.r2,0,20,2.275)),
     a:[str(a[0],30),str(a[1],30),str(a[2],120)]};
 }
-/* ---------- v4 資料結構：金額一律整萬 ---------- */
-var OVOK={s:1,u:1,k:1,g:1,l:1,b:1},RANK={d:0,s:1,k:2,g:2,l:2,u:2,t:3,r:4,b:5},MID={k:1,g:1,l:1};
-function normRows(arr,m){
+/* ---------- v4 資料結構（只用於驗證舊連結，勿改）：金額一律整萬 ---------- */
+var OVOK={s:1,u:1,k:1,g:1,l:1,b:1},OVOK5={s:1,u:1,k:1,g:1,l:1,t:1,r:1,b:1},RANK={d:0,s:1,k:2,g:2,l:2,u:2,t:3,r:4,b:5},MID={k:1,g:1,l:1};
+function normRows4(arr,m){
   var allow=m==='n'?{d:1,s:1,u:1,t:1,b:1}:{d:1,s:1,k:1,g:1,l:1,r:1,b:1},seen={},rows=[],gc=0;
   (Array.isArray(arr)?arr:[]).slice(0,40).forEach(function(r){
     if(!Array.isArray(r))return;var ty=String(r[0]);if(!allow[ty])return;
@@ -509,43 +513,76 @@ function normRows(arr,m){
   (m==='n'?['d','s','u','t','b']:['d','s','r','b']).forEach(function(ty){if(!seen[ty]){var def=[ty,'',0];base.forEach(function(x){if(x[0]===ty)def=x.slice()});rows.push(def)}});
   return rows.map(function(r,i){return {r:r,i:i}}).sort(function(a,b){return (RANK[a.r[0]]-RANK[b.r[0]])||(a.i-b.i)}).map(function(x){return x.r});
 }
-function normalize(x){
+function normalize4(x){
   x=x||{};var a=Array.isArray(x.a)?x.a:[],bk=Array.isArray(x.bk)?x.bk:[],m=x.m==='n'?'n':'p',hd=Number(x.hd);
   var bkn=[0,1,2].map(function(i){return str(bk[i],40).trim()});
   return {v:4,p:str(x.p),c:str(x.c,40),u:str(x.u,40),k:str(x.k,40),im:safeImg(x.im),t:Math.round(num(x.t,0,1e10,0)),dep:Math.round(num(x.dep,0,1e10,0)/WAN)*WAN,m:m,
-    hd:(hd===1||hd===2)?hd:0,s:normRows(x.s,m),cc:Math.round(num(x.cc,0,1e10,0)/WAN)*WAN,bk:(bkn[0]||bkn[1]||bkn[2])?bkn:[],
+    hd:(hd===1||hd===2)?hd:0,s:normRows4(x.s,m),cc:Math.round(num(x.cc,0,1e10,0)/WAN)*WAN,bk:(bkn[0]||bkn[1]||bkn[2])?bkn:[],
+    pl:PLANS[x.pl]?x.pl:'qa',y:[20,30,40].indexOf(Number(x.y))>=0?Number(x.y):30,g:Math.round(num(x.g,0,5,0)),r2:Math.max(qaYear6(),num(x.r2,0,20,2.275)),
+    a:[str(a[0],30),str(a[1],30),str(a[2],120)]};
+}
+/* ---------- v5 資料結構：每一期金額都可手動指定（第 4 欄），平衡期自動吸收；金額一律整萬 ---------- */
+function absIdxArr(rows,m){var a=-1,i;if(m==='n'){for(i=0;i<rows.length;i++)if(rows[i][0]==='t')a=i}else{for(i=0;i<rows.length;i++)if(MID[rows[i][0]]&&rows[i][2]>0)a=i}return a}
+function normRows(arr,m){
+  var allow=m==='n'?{d:1,s:1,u:1,t:1,b:1}:{d:1,s:1,k:1,g:1,l:1,r:1,b:1},seen={},rows=[],gc=0;
+  (Array.isArray(arr)?arr:[]).slice(0,40).forEach(function(r){
+    if(!Array.isArray(r))return;var ty=String(r[0]);if(!allow[ty])return;
+    if(ty==='g'){if(gc>=12)return;gc++}else{if(seen[ty])return;seen[ty]=1}
+    var nm=str(r[1],24);if(nm===NAMES[ty])nm='';
+    var pc=(ty==='d'||ty==='t')?0:(ty==='r'?5:r2n(num(r[2],0,100,0)));
+    var row=[ty,nm,pc];
+    if(ty!=='d'&&OVOK5[ty]&&r.length>3&&r[3]!==null&&r[3]!==''&&r[3]!==undefined&&isFinite(Number(r[3])))row.push(Math.round(num(r[3],0,1e10,0)/WAN)*WAN);
+    rows.push(row)});
+  var base=tplRows(m==='n'?'n':'a');
+  (m==='n'?['d','s','u','t','b']:['d','s','r','b']).forEach(function(ty){if(!seen[ty]){var def=[ty,'',0];base.forEach(function(x){if(x[0]===ty)def=x.slice()});rows.push(def)}});
+  rows=rows.map(function(r,i){return {r:r,i:i}}).sort(function(a,b){return (RANK[a.r[0]]-RANK[b.r[0]])||(a.i-b.i)}).map(function(x){return x.r});
+  var ai=absIdxArr(rows,m);
+  if(ai>=0&&rows[ai].length>3)rows.forEach(function(r){if(r[0]==='b'&&r.length>3)r.length=3});
+  return rows;
+}
+function normalize(x){
+  x=x||{};var a=Array.isArray(x.a)?x.a:[],bk=Array.isArray(x.bk)?x.bk:[],m=x.m==='n'?'n':'p',hd=Number(x.hd);
+  var bkn=[0,1,2].map(function(i){return str(bk[i],40).trim()});
+  return {v:5,p:str(x.p),c:str(x.c,40),u:str(x.u,40),k:str(x.k,40),im:safeImg(x.im),t:Math.round(num(x.t,0,1e10,0)),dep:Math.round(num(x.dep,0,1e10,0)/WAN)*WAN,m:m,
+    hd:(m==='n'&&(hd===1||hd===2))?hd:0,s:normRows(x.s,m),cc:Math.round(num(x.cc,0,1e10,0)/WAN)*WAN,bk:(bkn[0]||bkn[1]||bkn[2])?bkn:[],
     pl:PLANS[x.pl]?x.pl:'qa',y:[20,30,40].indexOf(Number(x.y))>=0?Number(x.y):30,g:Math.round(num(x.g,0,5,0)),r2:Math.max(qaYear6(),num(x.r2,0,20,2.275)),
     a:[str(a[0],30),str(a[1],30),str(a[2],120)]};
 }
 /* 整萬計算：貸款＝總價萬×貸款成數（捨去）；自備＝總價−貸款；訂金＝後台訂金；簽約金＝總價萬×訂簽成數（進位）−訂金；
-   用印款、交屋保留款、各期工程款＝總價萬×成數（進位）；新成屋完稅款、預售最後一期中間款＝自備款餘額 */
+   用印款、交屋保留款、各期工程款＝總價萬×成數（進位）；新成屋完稅款、預售最後一期中間款（成數>0）＝平衡期，吸收自備款餘額。
+   v5：任一期可手動指定金額（第 4 欄）；手動改平衡期以外任何一期（含貸款）→ 平衡期自動加減，合計＝總價；
+   手動改平衡期本身 → 由貸款吸收（貸款＝總價−其他各期，成數顯示為依金額換算）。 */
 function wUp(x){return Math.ceil(x-1e-9)*WAN}
 function wDown(x){return Math.floor(x+1e-9)*WAN}
 function calc(d){
-  var t=d.t,T=t/WAN,warns=[],absI=-1,i;
-  var rows=d.s.map(function(r){return {ty:r[0],nm:r[1]||NAMES[r[0]],pcIn:r[2],ov:r.length>3?r[3]:null,amt:0,auto:r.length<=3,abs:false}});
-  if(d.m==='n'){for(i=0;i<rows.length;i++)if(rows[i].ty==='t')absI=i}
-  else{for(i=0;i<rows.length;i++)if(MID[rows[i].ty]&&(rows[i].pcIn>0||rows[i].ov!=null))absI=i}
-  var loan=0,sign=0,dep=d.dep;
+  var t=d.t,T=t/WAN,warns=[],absI=absIdxArr(d.s,d.m),loanI=-1;
+  var rows=d.s.map(function(r){return {ty:r[0],nm:r[1]||NAMES[r[0]],pcIn:r[2],ov:r.length>3?r[3]:null,amt:0,auto:r.length<=3,abs:false,derived:false}});
+  var absMan=absI>=0&&rows[absI].ov!=null;
+  var loan=0,sign=0,signMan=false,dep=d.dep,others=0;
   rows.forEach(function(r,i){
-    if(i===absI){r.ov=null;r.auto=true;r.abs=true;return}
-    if(r.ty==='b'){r.amt=r.ov!=null?r.ov:wDown(T*r.pcIn/100);loan=r.amt}
-    else if(r.ty==='d'){r.amt=dep;r.ov=null;r.auto=true}
-    else if(r.ty==='s'){r.amt=r.ov!=null?r.ov:wUp(T*r.pcIn/100)-dep;sign=r.amt}
-    else if(r.ty==='r'){r.amt=wUp(T*5/100);r.ov=null;r.auto=true}
-    else if(r.ty==='t'){r.amt=0}
+    if(i===absI){if(absMan){r.amt=r.ov;r.auto=false}else{r.ov=null;r.auto=true;r.abs=true}return}
+    if(r.ty==='b'){loanI=i;if(absMan){r.ov=null;r.auto=true;r.derived=true}else{r.amt=r.ov!=null?r.ov:wDown(T*r.pcIn/100);loan=r.amt}return}
+    if(r.ty==='d'){r.amt=dep;r.ov=null;r.auto=true}
+    else if(r.ty==='s'){r.amt=r.ov!=null?r.ov:wUp(T*r.pcIn/100)-dep;sign=r.amt;signMan=r.ov!=null}
+    else if(r.ty==='r'){r.amt=r.ov!=null?r.ov:wUp(T*5/100)}
+    else if(r.ty==='t'){r.amt=r.ov!=null?r.ov:0}
     else{r.amt=r.ov!=null?r.ov:wUp(T*r.pcIn/100)}
   });
-  var own=t-loan,others=0;
-  rows.forEach(function(r,i){if(r.ty!=='b'&&i!==absI)others+=r.amt});
-  if(absI>=0){rows[absI].amt=own-others;if(rows[absI].amt<=0)warns.push({k:'abs',nm:rows[absI].nm,amt:rows[absI].amt})}
-  else if(d.m==='p')warns.push({k:'noabs',amt:own-others});
-  if(sign<=0)warns.push({k:'sign',amt:sign});
+  rows.forEach(function(r,i){if(r.ty!=='b'&&!(i===absI&&!absMan))others+=r.amt});
+  var own;
+  if(absMan){loan=t-others;own=others;if(loanI>=0)rows[loanI].amt=loan;if(loan<=0)warns.push({k:'loan',amt:loan})}
+  else{own=t-loan;
+    if(absI>=0){rows[absI].amt=own-others;if(rows[absI].amt<=0)warns.push({k:'abs',nm:rows[absI].nm,amt:rows[absI].amt})}
+    else if(d.m==='p')warns.push({k:'noabs',amt:own-others})}
+  if(sign<0||(sign===0&&!signMan))warns.push({k:'sign',amt:sign});
+  else if(sign===0)warns.push({k:'signzero',amt:0});
   if(t%WAN!==0)warns.push({k:'whole',amt:t});
   var ownSum=0;rows.forEach(function(r){r.pc=t?Math.round(r.amt/t*1000)/10:0;r.inc=r.ty!=='b';if(r.ty!=='b')ownSum+=r.amt});
-  return {rows:rows,own:own,ownSum:ownSum,loan:loan,loanPc:t?Math.round(loan/t*1000)/10:0,sign:sign,due:sign,dep:dep,absI:absI,warns:warns,whole:t%WAN===0,cc:d.cc,ccT:d.cc,total:ownSum+loan};
+  return {rows:rows,own:own,ownSum:ownSum,loan:loan,loanPc:t?Math.round(loan/t*1000)/10:0,loanDerived:absMan,sign:sign,due:sign,dep:dep,absI:absI,warns:warns,whole:t%WAN===0,cc:d.cc,ccT:d.cc,total:ownSum+loan};
 }
 var DEMO=normalize({p:'範例建案・○○苑',c:'王先生（範例）',u:'A 棟 8F-2（範例）',k:'B2-018（範例）',im:'images/範例格局.png',t:12880000,dep:CONFIG.depDefault,m:'p',hd:0,s:tplRows('a'),cc:170000,bk:['範例銀行 ○○分行','範例建設股份有限公司','000-000-0000000'],pl:'qa',y:30,g:0,r2:2.275,a:['陳顧問（範例）','0900-000-000','example-id']});
+/* 不得產生或顯示客戶連結的情況：平衡期 ≤0、貸款 ≤0、沒有平衡期可吸收、簽約金為負或公式算出 0（手動指定簽約金 0 允許，只在後台提示） */
+function blockWarns(C){return C.warns.filter(function(w){return w.k==='abs'||w.k==='loan'||w.k==='noabs'||w.k==='sign'})}
 /* ---------- v3 連結 → v4：訂簽成數、訂金整萬、代收款合計、同日辦理改「當天簽約對保」 ---------- */
 function migrate3(o){
   var dr=null;o.s.forEach(function(r){if(r[0]==='d')dr=r});
@@ -555,6 +592,13 @@ function migrate3(o){
     if(ty==='s'){row=['s',r[1],r2n(o.sg===1?r[2]:r[2]+dpc)];if(ov!=null)row.push(Math.max(0,Math.round((o.sg===1?ov-dep:ov)/WAN)*WAN));return row}
     row=[ty,r[1],r[2]];if(ov!=null&&OVOK[ty])row.push(Math.round(ov/WAN)*WAN);return row});
   return {v:4,p:o.p,c:o.c,u:o.u,k:o.k,im:o.im,t:o.t,dep:dep,m:o.m,hd:o.hd===1?2:0,s:rows,cc:(o.cc||[]).reduce(function(a,b){return a+b},0),bk:[],pl:o.pl,y:o.y,g:o.g,r2:o.r2,a:o.a};
+}
+/* ---------- v4 連結 → v5：v4 平衡期（預售＝最後一個成數>0 或有手動金額的中間期；新成屋＝完稅款）原本忽略手動金額，轉換時移除；辦理方式只留新成屋 ---------- */
+function migrate4(o){
+  var rows=o.s.map(function(r){return r.slice()});
+  if(o.m==='p'){var ai=-1;rows.forEach(function(r,i){if(MID[r[0]]&&(r[2]>0||r.length>3))ai=i});if(ai>=0){if(rows[ai].length>3)rows[ai].length=3;if(!(rows[ai][2]>0))rows[ai][2]=1}}
+  else rows.forEach(function(r){if(r[0]==='t'&&r.length>3)r.length=3});
+  return {v:5,p:o.p,c:o.c,u:o.u,k:o.k,im:o.im,t:o.t,dep:o.dep,m:o.m,hd:o.m==='n'?o.hd:0,s:rows,cc:o.cc,bk:o.bk,pl:o.pl,y:o.y,g:o.g,r2:o.r2,a:o.a};
 }
 /* ---------- 舊版（v2，參數版本 1）連結：驗證後轉成新結構 ---------- */
 function normalizeV1(x){
@@ -578,16 +622,18 @@ function migrateV1(o){
   if(o.sg!==Math.round(t*base/100))rows[1].push(o.sg);
   return {p:o.p,c:o.c,u:o.u,k:o.k,t:o.t,dep:o.dep,m:m,sg:1,hd:0,s:rows,pl:o.pl,y:o.y,g:o.g,r2:o.r2,a:[o.a.n,o.a.ph,o.a.l]};
 }
-function encode(data){var d=normalize(data),json=JSON.stringify(d);var cs=sha256(SALT4+'|'+json).slice(0,10);return {json:json,cs:cs,d:LZString.compressToEncodedURIComponent(json)+'.'+cs}}
-function decode(raw){
+function encode(data){var d=normalize(data),json=JSON.stringify(d);var cs=sha256(SALT5+'|'+json).slice(0,10);return {json:json,cs:cs,d:LZString.compressToEncodedURIComponent(json)+'.'+cs}}
+function decode(raw){var r=decodeRaw(raw);if(!r)return null;try{if(blockWarns(calc(r.data)).length)return null}catch(e){return null}return r}
+function decodeRaw(raw){
   try{
     if(!raw)return null;var i=raw.lastIndexOf('.');if(i<1)return null;
     var p=raw.slice(0,i),cs=raw.slice(i+1);if(!/^[0-9a-f]{10}$/.test(cs))return null;
     var json=LZString.decompressFromEncodedURIComponent(p);if(!json)return null;if(LZString.compressToEncodedURIComponent(json)!==p)return null;
     var obj=JSON.parse(json);if(!obj||typeof obj!=='object')return null;
-    if(obj.v===4){if(sha256(SALT4+'|'+json).slice(0,10)!==cs)return null;var n=normalize(obj);if(JSON.stringify(n)!==json)return null;return {data:n,cs:cs,ver:4}}
-    if(obj.v===3){if(sha256(SALT3+'|'+json).slice(0,10)!==cs)return null;var n3=normalizeV3(obj);if(JSON.stringify(n3)!==json)return null;return {data:normalize(migrate3(n3)),cs:cs,ver:3}}
-    if(obj.v===1){if(sha256(SALT1+'|'+json).slice(0,10)!==cs)return null;var n1=normalizeV1(obj);if(JSON.stringify(n1)!==json)return null;return {data:normalize(migrate3(normalizeV3(migrateV1(n1)))),cs:cs,ver:1}}
+    if(obj.v===5){if(sha256(SALT5+'|'+json).slice(0,10)!==cs)return null;var n=normalize(obj);if(JSON.stringify(n)!==json)return null;return {data:n,cs:cs,ver:5}}
+    if(obj.v===4){if(sha256(SALT4+'|'+json).slice(0,10)!==cs)return null;var n4=normalize4(obj);if(JSON.stringify(n4)!==json)return null;return {data:normalize(migrate4(n4)),cs:cs,ver:4}}
+    if(obj.v===3){if(sha256(SALT3+'|'+json).slice(0,10)!==cs)return null;var n3=normalizeV3(obj);if(JSON.stringify(n3)!==json)return null;return {data:normalize(migrate4(normalize4(migrate3(n3)))),cs:cs,ver:3}}
+    if(obj.v===1){if(sha256(SALT1+'|'+json).slice(0,10)!==cs)return null;var n1=normalizeV1(obj);if(JSON.stringify(n1)!==json)return null;return {data:normalize(migrate4(normalize4(migrate3(normalizeV3(migrateV1(n1)))))),cs:cs,ver:1}}
     return null;
   }catch(e){return null}
 }
@@ -636,9 +682,10 @@ function checklist(list,st){
 function prog(list,st){var c=0;list.forEach(function(it){if(st.checks&&st.checks[it[0]])c++});return {c:c,n:list.length}}
 function meter(p){return '<div class="meter"><i style="width:'+(p.n?Math.round(p.c/p.n*100):0)+'%"></i></div>'}
 function sec(e,h,p){return '<div class="sec-h"><div><div class="e">'+e+'</div><h2>'+h+'</h2></div>'+(p?'<div class="prog">完成 '+p.c+' / '+p.n+'</div>':'')+'</div>'}
-function curHd(d,st){return (st.hd===0||st.hd===1||st.hd===2)?st.hd:d.hd}
+function curHd(d,st){if(d.m!=='n')return 0;return (st.hd===0||st.hd===1||st.hd===2)?st.hd:d.hd}
+function mapBtns(){return '<div class="maps">'+COPY.s1.maps.map(function(x){return '<a class="btn btn-ghost map-btn" href="'+x.u+'" target="_blank" rel="noopener">'+x.t+'</a>'}).join('')+'</div>'}
 var DOCS=[];COPY.docs.forEach(function(g){g.items.forEach(function(it){DOCS.push(it)})});
-function s1list(d,st){return curHd(d,st)===0?COPY.s1.sign:DOCS}
+function s1list(d,st){var h=curHd(d,st);return h===0?COPY.s1.sign:h===1?DOCS:COPY.s1.sign.concat(DOCS)}
 function docChecklist(st){var n=0;return COPY.docs.map(function(g){return '<div class="chk-g"><div class="chk-gh">'+g.h+'</div>'+checklist(g.items.map(function(it){n++;return [it[0],'<span class="no num">'+n+'.</span>'+it[1],'']}),st)+'</div>'}).join('')}
 function hasBank(d){return !!(d.bk&&(d.bk[0]||d.bk[1]||d.bk[2]))}
 function bankCard(d,where){
@@ -685,13 +732,14 @@ function step1(d,st){
   var f=auto?'＝ 訂金＋簽約金 <span class="nw">'+nt(C.sign+C.dep)+'</span> − 已付訂金 <span class="nw">'+nt(C.dep)+'</span>':'＝ 簽約金 <span class="nw">'+nt(C.sign)+'</span>';
   var h=sec('STEP 1・SIGNING','簽約準備',p);
   if(hd!==1){
-    h+='<div class="card" data-card="due"><h3><span class="ic">'+I.coin+'</span>'+K.dueTitle+'</h3><p class="sub">'+(auto?K.dueSubAuto.replace('{p}',sR?sR.pcIn:10):K.dueSubManual)+'</p>'+
-    '<div class="hl"><div class="l">簽約當日應補</div><div class="v num" data-out="due">'+wanNum(Math.max(0,due))+'<small>萬</small></div><div class="f num"><b>'+nt(Math.max(0,due))+'</b><br>'+f+'</div></div>'+
+    h+='<div class="card" data-card="due"><h3><span class="ic">'+I.coin+'</span>'+K.dueTitle+'</h3>'+(auto?'':'<p class="sub">'+K.dueSubManual+'</p>')+
+    '<div class="hl"><div class="l">簽約當日應補</div><div class="v num" data-out="due">'+(due>0?wanNum(due)+'<small>萬</small>':'NT$ 0')+'</div><div class="f num"><b>'+nt(Math.max(0,due))+'</b><br>'+f+'</div></div>'+
     (due<0?'<div class="warnbox">'+K.negWarn+'</div>':'')+'<div class="note">'+K.dueNote+'</div></div>'+bankCard(d,'s1');
   }
-  h+='<div class="card"><h3><span class="ic">'+I.key+'</span>'+K.modeTitle+'</h3><p class="sub">'+K.modeSub.replace('{m}',M[d.hd])+'</p>'+
-  '<div class="seg seg3" role="group">'+M.map(function(x,i){return '<button type="button" data-hd="'+i+'" aria-pressed="'+(hd===i)+'"><span class="nw">'+x+'</span></button>'}).join('')+'</div></div>'+
-  '<div class="card" data-card="list"><h3><span class="ic">'+I.pen+'</span>'+(hd===0?K.signTitle:K.docTitle)+'</h3><p class="sub">'+(hd===0?K.signSub:K.docSub)+'</p>'+meter(p)+(hd===0?checklist(K.sign,st):docChecklist(st))+'</div>';
+  if(d.m==='n')h+='<div class="card" data-card="mode"><h3><span class="ic">'+I.key+'</span>'+K.modeTitle+'</h3>'+
+  '<div class="seg seg3" role="group">'+M.map(function(x,i){return '<button type="button" data-hd="'+i+'" aria-pressed="'+(hd===i)+'"><span class="nw">'+x+'</span></button>'}).join('')+'</div></div>';
+  if(hd===2)h+='<div class="card" data-card="sign"><h3><span class="ic">'+I.pen+'</span>'+K.signTitle+'</h3><p class="sub">'+K.signSub+'</p>'+meter(prog(K.sign,st))+checklist(K.sign,st)+'</div>';
+  h+='<div class="card" data-card="list"><h3><span class="ic">'+I.pen+'</span>'+(hd===0?K.signTitle:K.docTitle)+'</h3><p class="sub">'+(hd===0?K.signSub:K.docSub)+'</p>'+meter(hd===2?prog(DOCS,st):p)+(hd===0?checklist(K.sign,st):docChecklist(st)+mapBtns())+'</div>';
   return h;
 }
 function step2(d,st){
@@ -704,11 +752,11 @@ function step2(d,st){
   return sec('STEP 2・PAYMENTS','階段付款拆解')+
   '<div class="card" data-card="schedule"><h3><span class="ic">'+I.coin+'</span>'+Z.title+'</h3><p class="sub">'+(m==='p'?Z.subPre:Z.subNew)+'</p>'+
   '<div class="note" style="margin-top:0"><span class="pill">'+CONFIG.presetTag+'</span>　'+(m==='p'?noteP:Z.noteNew)+'</div>'+
-  '<ol class="tl">'+vis.map(function(r){var ds=DS[r.ty]||'';
-    return '<li class="'+(r.ty==='b'?'loan':'')+'"><div class="nm">'+esc(r.nm)+(r.ty==='g'&&r.nm!=='工程期款'?'<span class="tg">工程期款</span>':'')+'<span class="pc num">'+pcs(r.pc)+'</span>'+(r.ty==='r'?' <span class="pill">法定・鎖定</span>':'')+(r.abs?' <span class="pill pill-abs">'+Z.absTag+'</span>':'')+'</div><div class="am num">'+wan(r.amt)+'</div><div class="ds">'+ds+'<span class="ntv num">'+nt(r.amt)+'</span></div></li>'}).join('')+'</ol>'+
+  '<ol class="tl">'+vis.map(function(r){var ds=(r.ty==='r'&&r.ov!=null)?Z.descRMan:(DS[r.ty]||'');
+    return '<li class="'+(r.ty==='b'?'loan':'')+'"><div class="nm">'+esc(r.nm)+(r.ty==='g'&&r.nm!=='工程期款'?'<span class="tg">工程期款</span>':'')+'<span class="pc num">'+pcs(r.pc)+'</span>'+(r.ty==='r'&&r.ov==null?' <span class="pill">法定・鎖定</span>':'')+(r.abs?' <span class="pill pill-abs">'+Z.absTag+'</span>':'')+'</div><div class="am num">'+wan(r.amt)+'</div><div class="ds">'+ds+'<span class="ntv num">'+nt(r.amt)+'</span></div></li>'}).join('')+'</ol>'+
   '<div class="sumrow"><span>自備款合計</span><b class="num">'+nt(C.own)+'（'+pct(C.own,d.t)+'）</b></div>'+
   '<div class="sumrow" style="margin-top:8px"><span>銀行貸款</span><b class="num">'+nt(C.loan)+'（'+pct(C.loan,d.t)+'）</b></div>'+
-  '<div class="note" data-note="wan">'+(m==='n'?Z.wanNoteN:Z.wanNoteP)+'</div>'+
+  '<div class="note" data-note="wan">'+(m==='n'?Z.wanNoteN:Z.wanNoteP)+(d.s.some(function(r){return r.length>3})?Z.manNote:'')+'</div>'+
   '<div class="cc"><div class="sumrow"><span>'+Z.ccTitle+'</span><b class="num" data-out="cc">'+(C.ccT>0?nt(C.ccT):Z.ccEmpty)+'</b></div><div class="note">'+Z.ccNote+'</div></div></div>'+
   bankCard(d,'s2')+
   '<div class="card"><h3><span class="ic">'+I.trail+'</span>'+Z.trailTitle+'</h3><p class="sub">'+Z.trailSub+'</p><ol class="steps">'+Z.trail.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol><div class="note">'+Z.trailNote+'</div></div>';
@@ -725,7 +773,7 @@ function step3(d,st){
   '<div class="fld"><div class="lb"><span>貸款年限</span></div><div class="seg">'+[20,30,40].map(function(y){return '<button type="button" data-years="'+y+'" aria-pressed="'+(c.y===y)+'">'+y+' 年</button>'}).join('')+'</div></div>'+
   '<div class="fld"><div class="lb"><span>寬限期（只繳息）</span>'+(P.noGrace?'<em>此方案依央行規定不得有寬限期</em>':'<em>實際依銀行核定</em>')+'</div><div class="seg">'+[0,1,2,3,4,5].map(function(g){return '<button type="button" data-grace="'+g+'" aria-pressed="'+(c.g===g)+'"'+(P.noGrace&&g>0?' disabled':'')+'>'+g+(g?' 年':'')+'</button>'}).join('')+'</div></div>'+
   '<div id="calcres">'+calcResult(d,c)+'</div></div>'+
-  '<div class="card"><h3><span class="ic">'+I.bank+'</span>'+K.docTitle+'</h3><p class="sub">'+K.docSub+'</p>'+meter(p)+docChecklist(st)+'<div class="note">'+K.docNote+'</div></div>';
+  '<div class="card"><h3><span class="ic">'+I.bank+'</span>'+K.docTitle+'</h3><p class="sub">'+K.docSub+'</p>'+meter(p)+docChecklist(st)+mapBtns()+'<div class="note">'+K.docNote+'</div></div>';
 }
 function calcResult(d,c){
   var P=PLANS[c.plan],g=P.noGrace?0:c.g,segs=planSegs(c.plan,c.rates),C=calc(d),L=C.loan;
@@ -810,7 +858,7 @@ function mountClient(root,d,key,opts){
   };
   root.onchange=function(e){var t=e.target;if(t.dataset&&t.dataset.chk){if(t.checked)st.checks[t.dataset.chk]=true;else delete st.checks[t.dataset.chk];persist();
     var card=t.closest('.card');var all=card.querySelectorAll('input[data-chk]'),c=0;all.forEach(function(x){if(x.checked)c++});var m=card.querySelector('.meter i');if(m)m.style.width=Math.round(c/all.length*100)+'%';
-    var pr=root.querySelector('.sec-h .prog');if(pr)pr.textContent='完成 '+c+' / '+all.length;root.querySelector('#navslot').innerHTML=viewNav(st,d)}};
+    var pa=root.querySelectorAll('#panel input[data-chk]'),pcnt=0;pa.forEach(function(x){if(x.checked)pcnt++});var pr=root.querySelector('.sec-h .prog');if(pr)pr.textContent='完成 '+pcnt+' / '+pa.length;root.querySelector('#navslot').innerHTML=viewNav(st,d)}};
   root.oninput=function(e){var t=e.target;if(t.dataset&&t.dataset.rate!=null&&t.dataset.rate!==''){var v=parseFloat(t.value),i=+t.dataset.rate;if(isFinite(v)&&v>=0&&v<=20){var qa=st.calc.plan==='qa';if(qa&&i===4&&v<st.calc.rates[3]){v=st.calc.rates[3]}if(qa&&i===3&&st.calc.rates[4]<v){st.calc.rates[4]=v}st.calc.rates[i]=v;persist();var rs=root.querySelector('#calcres');if(rs)rs.innerHTML=calcResult(d,st.calc)}}};
   root.addEventListener('change',function(e){var t=e.target;if(t.dataset&&t.dataset.rate!=null&&t.dataset.rate!==''){var box=t.closest('.card');var ins=box.querySelectorAll('input[data-rate]');st.calc.rates.forEach(function(x,i){if(ins[i])ins[i].value=x});var q7=box.querySelector('input[data-qa7]');if(q7){q7.min=st.calc.rates[3];var nt0=box.querySelector('#qaNote');if(nt0)nt0.textContent='第 7 年起利率僅在基準利率調整時修改；不得低於第 6 年利率（目前 '+st.calc.rates[3]+'%），輸入較低時會自動校正為第 6 年利率。'}}});
   return st;
@@ -821,8 +869,8 @@ function mountInvalid(root){
   root.innerHTML='<div class="wrap"><div class="inv"><div class="card"><div class="seal">'+I.lock+'</div><div style="font-size:11.5px;letter-spacing:.32em;color:#A87F53;font-weight:700">LINK UNAVAILABLE</div><h2>連結無效</h2><p>此連結內容不完整或已被更動，<br>為保護您的資料，頁面暫不顯示。</p><p style="font-size:14px;color:#7C7469">請向您的專屬顧問索取新的專屬連結。</p></div></div></div>';
 }
 /* ---------- 後台 ---------- */
-var ADRAFT='vipboard:v4:admin-draft';
-function toData(S){return {v:4,p:S.p,c:S.c,u:S.u,k:S.k,im:S.im,t:S.t,dep:S.dep,m:S.m,hd:S.hd,
+var ADRAFT='vipboard:v5:admin-draft';
+function toData(S){return {v:5,p:S.p,c:S.c,u:S.u,k:S.k,im:S.im,t:S.t,dep:S.dep,m:S.m,hd:S.m==='n'?S.hd:0,
   s:S.rows.map(function(r){var a=[r.ty,r.nm,r.pc];if(r.ov!=null)a.push(r.ov);return a}),cc:S.cc,bk:S.bk.slice(),pl:S.pl,y:S.y,g:S.g,r2:S.r2,a:[S.a.n,S.a.ph,S.a.l]}}
 function fromData(d,tp){return {p:d.p,c:d.c,u:d.u,k:d.k,im:d.im,t:d.t,dep:d.dep,m:d.m,tp:tp||(d.m==='n'?'n':'a'),hd:d.hd,
   rows:d.s.map(function(r){return {ty:r[0],nm:r[1]||NAMES[r[0]],pc:r[2],ov:r.length>3?r[3]:null}}),cc:d.cc,bk:[0,1,2].map(function(i){return (d.bk&&d.bk[i])||''}),
@@ -830,8 +878,10 @@ function fromData(d,tp){return {p:d.p,c:d.c,u:d.u,k:d.k,im:d.im,t:d.t,dep:d.dep,
 function rowsFromTpl(tp){return tplRows(tp).map(function(r){return {ty:r[0],nm:r[1]||NAMES[r[0]],pc:r[2],ov:null}})}
 var PCL={s:'訂簽成數 %',u:'用印成數 %',b:'貸款成數 %',k:'成數 %',g:'成數 %',l:'成數 %'};
 function warnText(w){
-  if(w.k==='abs')return '「'+esc(w.nm)+'」以自備款餘額計算為 '+wanNum(w.amt)+' 萬（小於或等於 0），請調低其他各期成數或金額。';
+  if(w.k==='abs')return '平衡期「'+esc(w.nm)+'」計算為 '+wanNum(w.amt)+' 萬（小於或等於 0）：其他各期（含手動金額）加總已超過自備款，請調低其他各期成數或金額，或按「重設回公式計算」。';
   if(w.k==='noabs')return '目前沒有可吸收餘額的期款（開工款、工程期款或使照款），自備款尚有 '+wanNum(w.amt)+' 萬未分配，請新增期款或調整成數。';
+  if(w.k==='loan')return '貸款金額依其他各期換算為 '+wanNum(w.amt)+' 萬（小於或等於 0）：手動修改平衡期時由貸款吸收差額，請調低其他各期金額。';
+  if(w.k==='signzero')return '簽約金手動指定為 0 萬：客戶頁 STEP 1 的「簽約當日應補」只會顯示 NT$ 0，請與老闆確認是否正確（此情況仍可產生連結）。';
   if(w.k==='sign')return '簽約金計算為 '+wanNum(w.amt)+' 萬（小於或等於 0）：訂金高於訂金＋簽約金合計，請確認訂金或訂簽成數。';
   if(w.k==='whole')return '成交總價 '+comma(w.amt)+' 元不是整萬，請先與老闆確認成交總價；非整萬時餘額期會出現千位以下尾數。';
   return '';
@@ -851,16 +901,16 @@ function mountAdmin(root){
   '<div class="card"><h3><span class="ic">'+I.trail+'</span>付款結構</h3><p class="sub">'+CONFIG.presetTag+'；金額一律整萬，實際依本案付款明細表為準</p>'+
    sel('m','付款模式',[['p','預售屋'],['n','新成屋']],S.m)+'<div id="tplbox"></div>'+
    '<div class="note" id="rulenote"></div>'+
-   '<div id="rowsbox"></div><div id="sumhint" class="note" role="status"></div><div id="addbox"></div></div>'+
+   '<div id="rowsbox"></div><div id="sumhint" class="note" role="status"></div><button type="button" class="btn btn-ghost" data-act="resetall" style="width:100%;margin-top:10px">重設回公式計算</button><div id="addbox"></div></div>'+
   '<div class="card"><h3><span class="ic">'+I.key+'</span>代收款</h3>'+inp('ccW','代收款預估總金額（萬元）',S.cc?S.cc/WAN:'','number',' min="0" step="1" placeholder="選填"')+'<div class="note">不計入房地成交總價；留空時客戶頁顯示「依個案」。</div></div>'+
-  '<div class="card"><h3><span class="ic">'+I.doc+'</span>辦理方式</h3>'+sel('hd','客戶頁預設',COPY.s1.modes.map(function(x,i){return [i,x]}),S.hd)+'<div class="note">客戶端 STEP 1 也可自行切換：簽約顯示應補金額與簽約必備清單；對保顯示 8 項應備文件；當天簽約對保兩者都顯示。</div></div>'+
+  '<div class="card" id="hdcard"'+(S.m==='n'?'':' hidden')+'><h3><span class="ic">'+I.doc+'</span>辦理方式（新成屋）</h3>'+sel('hd','客戶頁預設',COPY.s1.modes.map(function(x,i){return [i,x]}),S.hd)+'<div class="note">客戶端 STEP 1 也可自行切換：簽約顯示應補金額與簽約攜帶事項（5 項）；對保顯示 8 項銀行對保文件；當天簽約對保則應補金額、簽約攜帶事項（5 項）與 8 項銀行對保文件都顯示。預售屋不使用此選項，直接顯示簽約攜帶事項。</div></div>'+
   '<div class="card"><h3><span class="ic">'+I.coin+'</span>匯款帳號 <i style="font-style:normal;font-size:13px;color:#9E968B">（選填）</i></h3>'+inp('bk.0','銀行名稱／分行',S.bk[0],'text',' maxlength="40"')+inp('bk.1','匯款戶名',S.bk[1],'text',' maxlength="40"')+inp('bk.2','匯款帳號',S.bk[2],'text',' maxlength="40" inputmode="numeric"')+
    '<div class="note">三欄皆留空時，客戶頁不顯示匯款卡；有填時顯示於 STEP 1 應補金額下方與 STEP 2 付款期程下方。</div></div>'+
   '<div class="card"><h3><span class="ic">'+I.calc+'</span>房貸預設</h3>'+sel('pl','預設方案',Object.keys(PLANS).map(function(k){return [k,PLANS[k].short+'（'+PLANS[k].tag+'）']}),S.pl)+
    '<div class="f3">'+sel('y','年限',[[20,20],[30,30],[40,40]],S.y)+sel('g','寬限期（年）',[[0,0],[1,1],[2,2],[3,3],[4,4],[5,5]],S.g)+inp('r2','青安第 7 年起 %',S.r2,'number',' step="0.001" min="'+qaYear6()+'" id="f_r2"')+'</div>'+
    '<div class="note" id="r2note"></div><div class="note">利率皆為參考／起，實際依銀行核定。各方案利率與說明集中在程式開頭 CONFIG 設定。</div></div>'+
   '<div class="card"><h3><span class="ic">'+I.phone+'</span>顧問名片</h3><div class="f2">'+inp('a.n','顧問姓名',S.a.n)+inp('a.ph','電話',S.a.ph,'tel')+'</div>'+inp('a.l','LINE ID 或 LINE 連結',S.a.l)+'</div>'+
-  '<div class="card linkbox"><h3><span class="ic">'+I.key+'</span>客戶專屬連結</h3><p class="sub">連結內含檢查碼；內容被更動會顯示「連結無效」。</p><textarea id="linkout" readonly aria-label="客戶專屬連結"></textarea><div class="note" id="linklen"></div>'+
+  '<div class="card linkbox"><h3><span class="ic">'+I.key+'</span>客戶專屬連結</h3><p class="sub">連結內含檢查碼；內容被更動會顯示「連結無效」。</p><textarea id="linkout" readonly aria-label="客戶專屬連結"></textarea><div class="note" id="linklen"></div><div class="warnbox" id="linkblock" role="alert" hidden></div>'+
    '<div class="row"><button type="button" class="btn btn-gold" id="b_copy">一鍵複製客戶專屬連結</button><a class="btn btn-ink" id="b_open" target="_blank" rel="noopener">開啟客戶頁</a></div><div class="toast" id="toast" role="status"></div>'+
    '<button type="button" class="btn btn-ghost" id="b_reset" style="width:100%;margin-top:6px">重設為範例資料</button></div>'+
   '</div><div class="prevcol"><div class="prev-h"><span>LIVE PREVIEW・即時預覽</span><span class="tag-ex">預覽</span></div><div class="prev" id="prev"></div></div></div></div>';
@@ -869,13 +919,14 @@ function mountAdmin(root){
   function renderTpl(){
     q('#tplbox').innerHTML=S.m==='p'?'<div class="in"><span>預售屋範本（一鍵切換，會重設期程）</span><div class="seg tplseg"><button type="button" data-tpl="a" aria-pressed="'+(S.tp==='a')+'">'+CONFIG.tpl.a.label+'</button><button type="button" data-tpl="b" aria-pressed="'+(S.tp==='b')+'">'+CONFIG.tpl.b.label+'</button></div></div>':'';
     q('#addbox').innerHTML=S.m==='p'?'<button type="button" class="btn btn-ghost" data-act="addg" style="width:100%;margin-top:10px">＋ 新增工程期款</button>':'';
-    q('#rulenote').innerHTML=S.m==='p'?'整萬規則：貸款捨去至萬元；簽約金、開工款、各期工程款、使照款、交屋保留款進位至萬元；<b>最後一期有成數的開工款／工程期款／使照款</b>以自備款餘額計算（標示「餘額」）。成數依金額換算顯示。':'整萬規則：貸款捨去至萬元；簽約金、用印款進位至萬元；<b>完稅款</b>以自備款餘額計算。成數依金額換算顯示。';
+    q('#hdcard').hidden=(S.m!=='n');
+    q('#rulenote').innerHTML=S.m==='p'?'整萬規則：貸款捨去至萬元；簽約金、開工款、各期工程款、使照款、交屋保留款進位至萬元；<b>最後一期有成數的開工款／工程期款／使照款</b>為平衡期（標示「餘額」），自動吸收自備款餘額。每一期的「金額（萬）」都可手動改：改平衡期以外的任何一期（含貸款）→ 平衡期自動加減，合計仍等於總價；直接改平衡期本身 → 由貸款吸收。「重設回公式計算」可清除全部手動金額。成數依金額換算顯示。':'整萬規則：貸款捨去至萬元；簽約金、用印款進位至萬元；<b>完稅款</b>為平衡期，自動吸收自備款餘額。每一期的「金額（萬）」都可手動改：改平衡期以外的任何一期（含貸款）→ 完稅款自動加減，合計仍等於總價；直接改完稅款本身 → 由貸款吸收。「重設回公式計算」可清除全部手動金額。成數依金額換算顯示。';
   }
   function renderRows(){
     var C=calc(d);shownAbs=C.absI;
-    q('#rowsbox').innerHTML=S.rows.map(function(r,i){var abs=i===C.absI,fixed=(r.ty==='d'||r.ty==='t'||r.ty==='r'),amLock=fixed||abs,loan=r.ty==='b';
-      var lab=r.ty==='d'?'成數（依金額）':r.ty==='r'?'法定 5%':fixed?'成數（依金額）':abs?'成數 %（設 0 停用）':PCL[r.ty];
-      var tag=abs||r.ty==='t'?' <i>（餘額：自備款扣除其他各期）</i>':r.ty==='d'?' <i>（＝訂金，於上方修改）</i>':r.ty==='r'?' <i>（法定鎖定 5%，進位至萬）</i>':r.ty==='s'?' <i>（成數＝訂金＋簽約金合計）</i>':'';
+    q('#rowsbox').innerHTML=S.rows.map(function(r,i){var abs=i===C.absI,fixed=(r.ty==='d'||r.ty==='t'||r.ty==='r'),amLock=(r.ty==='d'),loan=r.ty==='b';
+      var lab=r.ty==='d'?'成數（依金額）':r.ty==='r'?'成數（預設法定 5%，依金額）':fixed?'成數（依金額）':abs?'成數 %（設 0 停用）':PCL[r.ty];
+      var tag=abs||r.ty==='t'?' <i>（平衡期：自動吸收餘額；手動改此期則由貸款吸收）</i>':r.ty==='d'?' <i>（＝訂金，於上方修改）</i>':r.ty==='r'?' <i>（法定 5%，進位至萬；可手動改金額）</i>':r.ty==='s'?' <i>（成數＝訂金＋簽約金合計）</i>':loan?' <i>（手動改貸款金額時，平衡期自動加減）</i>':'';
       return '<div class="rw'+(abs||r.ty==='t'?' rw-abs':'')+'" data-i="'+i+'"><label class="in rw-n"><span>'+(r.ty==='g'?'工程期款・進度節點名稱':'期別／進度名稱')+tag+'</span><input data-r="nm" value="'+esc(r.nm)+'" maxlength="24"'+(loan?' disabled':'')+'></label>'+
        '<label class="in rw-p"><span>'+lab+'</span><input data-r="pc" type="number" inputmode="decimal" step="0.1" min="0" max="100" value="'+(fixed?'':r.pc)+'"'+(fixed?' disabled':'')+'></label>'+
        '<label class="in rw-a"><span>金額（萬） <b class="mk" hidden>手動</b></span><input data-r="am" type="number" inputmode="numeric" step="1" min="0"'+(amLock?' disabled':'')+'></label>'+
@@ -885,9 +936,12 @@ function mountAdmin(root){
   function syncRows(soft){
     var C=calc(d);if(C.absI!==shownAbs&&!soft){renderRows();return}
     root.querySelectorAll('#rowsbox .rw').forEach(function(el,i){var cr=C.rows[i];if(!cr)return;var am=el.querySelector('[data-r=am]'),pc=el.querySelector('[data-r=pc]');
-      if(document.activeElement!==am)am.value=cr.amt/WAN;if(pc.disabled)pc.value=cr.pc;
-      el.querySelector('[data-rh]').textContent='約占總價 '+cr.pc+'%'+(i===C.absI?'（餘額）':'');
-      el.querySelector('.mk').hidden=(S.rows[i].ov==null);el.querySelector('[data-act=reset]').hidden=(S.rows[i].ov==null)});
+      var man=(S.rows[i].ov!=null)||cr.derived;
+      if(document.activeElement!==am)am.value=cr.amt/WAN;if(document.activeElement!==pc)pc.value=(pc.disabled||man)?cr.pc:S.rows[i].pc;
+      el.querySelector('[data-rh]').textContent='約占總價 '+cr.pc+'%'+(i===C.absI?'（平衡期）':'')+(cr.ty==='b'&&man?'（自訂，非預設成數）':'');
+      var mk=el.querySelector('.mk');mk.hidden=!man;mk.textContent=cr.derived?'連動':'手動';el.querySelector('[data-act=reset]').hidden=(S.rows[i].ov==null);
+      if(cr.ty==='b'){var ls=el.querySelector('.rw-p span');if(ls)ls.textContent=man?'貸款成數 %（自訂金額，已依金額換算）':PCL.b}});
+    var ra=q('[data-act=resetall]');if(ra)ra.hidden=false;
     var ok=C.total===d.t,hs=q('#sumhint');
     var h='驗算：自備款 '+wanNum(C.ownSum)+' 萬＋銀行貸款 '+wanNum(C.loan)+' 萬＝'+wanNum(C.total)+' 萬'+(ok?'＝成交總價 ✓':'，與成交總價差 '+wanNum(d.t-C.total)+' 萬');
     if(C.warns.length){hs.className='warnbox';hs.innerHTML=esc(h)+'<br>'+C.warns.map(function(w){return '⚠ '+warnText(w)}).join('<br>')}else{hs.className='note';hs.textContent=h}
@@ -901,7 +955,10 @@ function mountAdmin(root){
   function update(){
     fixR2(false);d=normalize(toData(S));hints();try{localStorage.setItem(ADRAFT,JSON.stringify({tp:S.tp,d:d}))}catch(e){}
     var enc=encode(d),base=location.href.split('?')[0].split('#')[0];cur=base+'?d='+enc.d;
-    q('#linkout').value=cur;q('#b_open').href=cur;q('#linklen').textContent='連結參數長度 '+enc.d.length+' 字元；完整網址 '+cur.length+' 字元';
+    var bw=blockWarns(calc(d)),bcp=q('#b_copy'),bop=q('#b_open'),blk=q('#linkblock');
+    if(bw.length){cur='';q('#linkout').value='';q('#linkout').placeholder='（目前條件不產生客戶連結）';bcp.disabled=true;bop.removeAttribute('href');bop.setAttribute('aria-disabled','true');bop.classList.add('is-off');
+      blk.hidden=false;blk.innerHTML='<b>無法產生客戶連結</b><br>'+bw.map(function(w){return '⚠ '+warnText(w)}).join('<br>')+'<br>請先調整金額，或按「重設回公式計算」。';q('#linklen').textContent=''}
+    else{q('#linkout').value=cur;q('#linkout').placeholder='';bcp.disabled=false;bop.href=cur;bop.removeAttribute('aria-disabled');bop.classList.remove('is-off');blk.hidden=true;blk.innerHTML='';q('#linklen').textContent='連結參數長度 '+enc.d.length+' 字元；完整網址 '+cur.length+' 字元'}
     prevState.calc=null;mountClient(q('#prev'),d,null,{state:prevState,locked:true});
   }
   var NUMF={t:1,y:1,g:1,hd:1,r2:1};
@@ -911,13 +968,14 @@ function mountAdmin(root){
     if(path.indexOf('bk.')===0)S.bk[+path.slice(3)]=v;else if(path.indexOf('a.')===0)S.a[path.slice(2)]=v;else S[path]=v}
   var form=q('.form');
   function onFld(e){var t=e.target;
-    if(t.dataset.r){var i=+t.closest('.rw').dataset.i,r=S.rows[i],k=t.dataset.r;
+    if(t.dataset.r){var rwEl=t.closest('.rw');if(!rwEl)return;var i=+rwEl.dataset.i,r=S.rows[i],k=t.dataset.r;if(!r)return;
       if(k==='nm')r.nm=t.value;
       else if(k==='pc'){var v=parseFloat(t.value);r.pc=isFinite(v)?v:0;r.ov=null}
-      else if(k==='am'){if(t.value===''){r.ov=null}else{var a=parseFloat(t.value);r.ov=isFinite(a)?Math.max(0,Math.round(a))*WAN:null;if(e.type==='change'&&isFinite(a)&&a!==Math.round(a))t.value=Math.max(0,Math.round(a))}}
+      else if(k==='am'){if(t.value===''){r.ov=null}else{var a=parseFloat(t.value);r.ov=isFinite(a)?Math.max(0,Math.round(a))*WAN:null;if(e.type==='change'&&isFinite(a)&&a!==Math.round(a))t.value=Math.max(0,Math.round(a))}
+        if(r.ov!=null){var C0=calc(d);if(i===C0.absI){S.rows.forEach(function(x){if(x.ty==='b')x.ov=null})}else if(r.ty==='b'&&C0.absI>=0){S.rows[C0.absI].ov=null}}}
       update();syncRows(e.type==='input');return}
     var f=t.dataset.f;if(!f)return;
-    if(f==='m'&&e.type==='change'){S.m=t.value;S.tp=S.m==='n'?'n':'a';S.rows=rowsFromTpl(S.tp);d=normalize(toData(S));renderTpl();renderRows();update();syncRows();return}
+    if(f==='m'&&e.type==='change'){S.m=t.value;S.tp=S.m==='n'?'n':'a';if(S.m!=='n')S.hd=0;S.rows=rowsFromTpl(S.tp);d=normalize(toData(S));renderTpl();renderRows();update();syncRows();return}
     if(f==='m')return;
     if(f==='hd')prevState.hd=null;
     if((f==='depW'||f==='ccW')&&e.type==='change'&&t.value!==''){var w=parseFloat(t.value);if(isFinite(w)&&w!==Math.round(w))t.value=Math.max(0,Math.round(w))}
@@ -927,7 +985,8 @@ function mountAdmin(root){
   form.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
     if(b.dataset.tpl){S.tp=b.dataset.tpl;S.rows=rowsFromTpl(S.tp);d=normalize(toData(S));renderTpl();renderRows();update();syncRows();return}
     var act=b.dataset.act;if(!act)return;var rw=b.closest('.rw'),i=rw?+rw.dataset.i:-1;
-    if(act==='reset'){S.rows[i].ov=null;update();syncRows()}
+    if(act==='resetall'){S.rows.forEach(function(x){x.ov=null});update();syncRows()}
+    else if(act==='reset'){S.rows[i].ov=null;update();syncRows()}
     else if(act==='del'){S.rows.splice(i,1);d=normalize(toData(S));renderTpl();renderRows();update();syncRows()}
     else if(act==='addg'){var at=S.rows.findIndex(function(r){return r.ty==='l'||r.ty==='r'||r.ty==='b'});if(at<0)at=S.rows.length-1;S.rows.splice(at,0,{ty:'g',nm:'新進度節點',pc:0,ov:null});d=normalize(toData(S));renderTpl();renderRows();update();syncRows()}
   });
@@ -935,14 +994,14 @@ function mountAdmin(root){
   q('#f_r2').addEventListener('blur',function(){fixR2(true);update()});
   q('#b_reset').onclick=function(){try{localStorage.removeItem(ADRAFT)}catch(e){}mountAdmin(root)};
   q('#b_copy').onclick=function(){
-    var ta=q('#linkout'),toast=q('#toast');
+    if(!cur)return;var ta=q('#linkout'),toast=q('#toast');
     function manual(){ta.focus();ta.select();try{ta.setSelectionRange(0,ta.value.length)}catch(e){}var ok=false;try{ok=document.execCommand('copy')}catch(e){}toast.style.color=ok?'#5E8B6E':'#B5653F';toast.textContent=ok?'已複製連結 ✓':'已選取連結文字，請長按或按 Ctrl+C 手動複製'}
     if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(cur).then(function(){toast.style.color='#5E8B6E';toast.textContent='已複製客戶專屬連結 ✓ 可直接貼到 LINE'},manual)}else manual();
   };
   d=normalize(toData(S));renderTpl();renderRows();update();syncRows();
 }
 /* ---------- 入口 ---------- */
-window.__vip={encode:encode,decode:decode,normalize:normalize,sha256:sha256,DEMO:DEMO,mortgage:mortgage,calc:calc,CONFIG:CONFIG,COPY:COPY,SALT3:SALT3,SALT4:SALT4,normalizeV3:normalizeV3,migrate3:migrate3,DOCS:DOCS};
+window.__vip={blockWarns:blockWarns,encode:encode,decode:decode,normalize:normalize,normalize4:normalize4,migrate4:migrate4,sha256:sha256,DEMO:DEMO,mortgage:mortgage,calc:calc,CONFIG:CONFIG,COPY:COPY,SALT3:SALT3,SALT4:SALT4,SALT5:SALT5,normalizeV3:normalizeV3,migrate3:migrate3,DOCS:DOCS};
 function boot(){
   var root=document.getElementById('app');
   var draw=rawParam('d'),admin=rawParam('admin');
@@ -950,12 +1009,12 @@ function boot(){
     var r=decode(draw);
     if(!r){mountInvalid(root);window.__mode='invalid';return}
     document.title=(r.data.c?r.data.c+'｜':'')+'專屬購屋看板';
-    mountClient(root,r.data,'vipboard:v4:'+r.cs,{locked:true});window.__mode='client';window.__key='vipboard:v4:'+r.cs;window.__ver=r.ver;return;
+    mountClient(root,r.data,'vipboard:v5:'+r.cs,{locked:true});window.__mode='client';window.__key='vipboard:v5:'+r.cs;window.__ver=r.ver;return;
   }
   if(admin==='1'){mountAdmin(root);window.__mode='admin';return}
   var e=encode(DEMO);
   var banner='<div class="demo-banner"><b>範例展示</b>　'+COPY.demoBanner+'<br><a href="?admin=1">進入業務後台（?admin=1）→</a></div>';
-  mountClient(root,DEMO,'vipboard:v4:demo-'+e.cs,{banner:banner});window.__mode='demo';window.__key='vipboard:v4:demo-'+e.cs;
+  mountClient(root,DEMO,'vipboard:v5:demo-'+e.cs,{banner:banner});window.__mode='demo';window.__key='vipboard:v5:demo-'+e.cs;
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.__ready=true;
