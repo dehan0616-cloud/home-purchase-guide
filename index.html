@@ -6,7 +6,11 @@
 <meta name="theme-color" content="#1E2229">
 <meta name="format-detection" content="telephone=no">
 <meta name="robots" content="noindex,nofollow">
-<title>專屬購屋看板</title>
+<title>VIP 購屋專屬看板｜付款明細與準備清單</title>
+<meta property="og:title" content="VIP 購屋專屬看板｜付款明細與準備清單">
+<meta property="og:description" content="為您整理的購屋付款明細、簽約／對保準備清單">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dehan0616-cloud.github.io/home-purchase-guide/">
 <style>
 :root{--ink:#1E2229;--ink2:#272C34;--ink3:#323843;--gold:#C59B6D;--gold2:#E4C9A0;--gold3:#A87F53;--paper:#FAF8F5;--paper2:#F3EEE6;--text:#2A2824;--muted:#7C7469;--line:rgba(197,155,109,.32);--ok:#5E8B6E;--warn:#B5653F;
 --sans:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei","Heiti TC","Source Han Sans TC",system-ui,sans-serif;
@@ -327,6 +331,8 @@ a{color:inherit}
 .maps .btn{width:100%;line-height:1.35;padding:10px 14px;text-align:center}
 .amtref{margin:10px 0 6px;font-size:13px;line-height:1.5;color:#6C6256;font-weight:600}
 .foot .amtref{margin:0 0 8px;color:#5E564C}
+.linkbox .row #b_line{font-size:15px;padding:0 8px}
+.linkbox .row #b_copy{font-size:15px;padding:0 8px}
 </style>
 </head>
 <body>
@@ -914,7 +920,7 @@ function mountAdmin(root){
    '<div class="note" id="r2note"></div><div class="note">利率皆為參考／起，實際依銀行核定。各方案利率與說明集中在程式開頭 CONFIG 設定。</div></div>'+
   '<div class="card"><h3><span class="ic">'+I.phone+'</span>顧問名片</h3><div class="f2">'+inp('a.n','顧問姓名',S.a.n)+inp('a.ph','電話',S.a.ph,'tel')+'</div>'+inp('a.l','LINE ID 或 LINE 連結',S.a.l)+'</div>'+
   '<div class="card linkbox"><h3><span class="ic">'+I.key+'</span>客戶專屬連結</h3><p class="sub">連結內含檢查碼；內容被更動會顯示「連結無效」。</p><textarea id="linkout" readonly aria-label="客戶專屬連結"></textarea><div class="note" id="linklen"></div><div class="warnbox" id="linkblock" role="alert" hidden></div>'+
-   '<div class="row"><button type="button" class="btn btn-gold" id="b_copy">一鍵複製客戶專屬連結</button><a class="btn btn-ink" id="b_open" target="_blank" rel="noopener">開啟客戶頁</a></div><div class="toast" id="toast" role="status"></div>'+
+   '<div class="row"><button type="button" class="btn btn-gold" id="b_copy">一鍵複製客戶專屬連結</button><button type="button" class="btn btn-line" id="b_line">複製 LINE 傳送文案</button><a class="btn btn-ink" id="b_open" target="_blank" rel="noopener">開啟客戶頁</a></div><div class="toast" id="toast" role="status"></div>'+
    '<button type="button" class="btn btn-ghost" id="b_reset" style="width:100%;margin-top:6px">重設為範例資料</button></div>'+
   '</div><div class="prevcol"><div class="prev-h"><span>LIVE PREVIEW・即時預覽</span><span class="tag-ex">預覽</span></div><div class="prev" id="prev"></div></div></div></div>';
   var prevState={},cur='',d,shownAbs=-2;
@@ -958,10 +964,10 @@ function mountAdmin(root){
   function update(){
     fixR2(false);d=normalize(toData(S));hints();try{localStorage.setItem(ADRAFT,JSON.stringify({tp:S.tp,d:d}))}catch(e){}
     var enc=encode(d),base=location.href.split('?')[0].split('#')[0];cur=base+'?d='+enc.d;
-    var bw=blockWarns(calc(d)),bcp=q('#b_copy'),bop=q('#b_open'),blk=q('#linkblock');
-    if(bw.length){cur='';q('#linkout').value='';q('#linkout').placeholder='（目前條件不產生客戶連結）';bcp.disabled=true;bop.removeAttribute('href');bop.setAttribute('aria-disabled','true');bop.classList.add('is-off');
+    var bw=blockWarns(calc(d)),bcp=q('#b_copy'),bln=q('#b_line'),bop=q('#b_open'),blk=q('#linkblock');
+    if(bw.length){cur='';q('#linkout').value='';q('#linkout').placeholder='（目前條件不產生客戶連結）';bcp.disabled=true;bln.disabled=true;bop.removeAttribute('href');bop.setAttribute('aria-disabled','true');bop.classList.add('is-off');
       blk.hidden=false;blk.innerHTML='<b>無法產生客戶連結</b><br>'+bw.map(function(w){return '⚠ '+warnText(w)}).join('<br>')+'<br>請先調整金額，或按「重設回公式計算」。';q('#linklen').textContent=''}
-    else{q('#linkout').value=cur;q('#linkout').placeholder='';bcp.disabled=false;bop.href=cur;bop.removeAttribute('aria-disabled');bop.classList.remove('is-off');blk.hidden=true;blk.innerHTML='';q('#linklen').textContent='連結參數長度 '+enc.d.length+' 字元；完整網址 '+cur.length+' 字元'}
+    else{q('#linkout').value=cur;q('#linkout').placeholder='';bcp.disabled=false;bln.disabled=false;bop.href=cur;bop.removeAttribute('aria-disabled');bop.classList.remove('is-off');blk.hidden=true;blk.innerHTML='';q('#linklen').textContent='連結參數長度 '+enc.d.length+' 字元；完整網址 '+cur.length+' 字元'}
     prevState.calc=null;mountClient(q('#prev'),d,null,{state:prevState,locked:true});
   }
   var NUMF={t:1,y:1,g:1,hd:1,r2:1};
@@ -1000,6 +1006,12 @@ function mountAdmin(root){
     if(!cur)return;var ta=q('#linkout'),toast=q('#toast');
     function manual(){ta.focus();ta.select();try{ta.setSelectionRange(0,ta.value.length)}catch(e){}var ok=false;try{ok=document.execCommand('copy')}catch(e){}toast.style.color=ok?'#5E8B6E':'#B5653F';toast.textContent=ok?'已複製連結 ✓':'已選取連結文字，請長按或按 Ctrl+C 手動複製'}
     if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(cur).then(function(){toast.style.color='#5E8B6E';toast.textContent='已複製客戶專屬連結 ✓ 可直接貼到 LINE'},manual)}else manual();
+  };
+  q('#b_line').onclick=function(){
+    if(!cur)return;var toast=q('#toast'),nm=String(d.c||'').trim();
+    var msg=(nm?nm+' ':'')+'您好，這是為您整理的專屬購屋試算與簽約／對保準備清單，點擊下方連結即可查看：\n'+cur;
+    function manual(){var ta=document.createElement('textarea');ta.value=msg;ta.readOnly=true;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';document.body.appendChild(ta);ta.focus();ta.select();try{ta.setSelectionRange(0,999999)}catch(e){}var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(ta);toast.style.color=ok?'#5E8B6E':'#B5653F';toast.textContent=ok?'已複製 LINE 傳送文案 ✓ 可直接貼到 LINE':'複製失敗，請改用「一鍵複製客戶專屬連結」後手動貼上'}
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(msg).then(function(){toast.style.color='#5E8B6E';toast.textContent='已複製 LINE 傳送文案 ✓ 可直接貼到 LINE'},manual)}else manual();
   };
   d=normalize(toData(S));renderTpl();renderRows();update();syncRows();
 }
