@@ -325,6 +325,8 @@ a{color:inherit}
 .hl .f .nw{white-space:nowrap}
 .maps{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 .maps .btn{width:100%;line-height:1.35;padding:10px 14px;text-align:center}
+.amtref{margin:10px 0 6px;font-size:13px;line-height:1.5;color:#6C6256;font-weight:600}
+.foot .amtref{margin:0 0 8px;color:#5E564C}
 </style>
 </head>
 <body>
@@ -361,22 +363,23 @@ var CONFIG={
         '資格重點：申貸時未滿 50 歲；本人年所得不超過 200 萬；本人、配偶及未成年子女均無自有住宅；自住；高雄房屋鑑價或買賣總價取孰高不得超過 2,000 萬；限貸一次。承辦銀行為 8 家公股銀行。',
         '方案申辦期間：115 年 8 月 1 日至 118 年 7 月 31 日（以申請日為準）。'],
       alert:'預售屋特別提醒：青安貸款標的為「申請日前 6 個月內因買賣取得所有權的住宅」，預售屋通常在交屋、過戶前後才申請；方案申辦期間至 118 年 7 月 31 日止，若交屋時間可能接近或晚於該日，能否申請請向承辦銀行確認。'},
-    first:{short:'一般首購',sub:'一般購屋貸款',full:'一般首購房貸（一般購屋貸款）',tag:'參考約 2.5% 起',
-      seg:[{to:1e9,r:2.50,l:'年利率'}],noGrace:false,maxGrace:5,
-      desc:['利率參考：約 2.5% 起，依個人條件、銀行與案件而定。',
+    first:{short:'一般首購',sub:'一般購屋貸款',full:'一般首購房貸（一般購屋貸款）',tag:'參考約 2.8% 起，依銀行核定',
+      seg:[{to:1e9,r:2.80,l:'年利率'}],noGrace:false,maxGrace:5,
+      desc:['利率參考：約 2.8% 起，依銀行核定；依個人條件、銀行與案件而定。',
         '央行選擇性信用管制未對「名下無房屋、無房貸」的首購另設成數或寬限期限制；實際成數、年限、寬限期依銀行授信核定。']},
-    re:{short:'有房無貸再購',sub:'名下有房、無房貸',full:'有房無貸再購（名下已有房屋，但沒有以房屋為擔保的購屋貸款）',tag:'約 2.9%–3%，依銀行核定',
-      seg:[{to:1e9,r:2.90,l:'年利率'}],noGrace:true,
+    re:{short:'有房無貸再購',sub:'名下有房、無房貸',full:'有房無貸再購（名下已有房屋，但沒有以房屋為擔保的購屋貸款）',tag:'約 3% 起，依銀行核定',
+      seg:[{to:1e9,r:3.00,l:'年利率'}],noGrace:true,
       desc:['央行規定：此類購屋貸款不得有寬限期；央行規定本身未另設最高成數，實際成數依銀行核定。',
-        '利率參考：約 2.9%–3%，依銀行核定；試算預設 2.90%，可自由調整。']},
-    second:{short:'自然人第 2 戶',sub:'名下已有 1 戶房貸',full:'自然人第 2 戶（名下已有 1 戶房貸）',tag:'約 2.9%–3%，依銀行核定・最高 7 成',
-      seg:[{to:1e9,r:3.00,l:'年利率'}],noGrace:true,maxLtv:70,
-      desc:['央行規定：自 115 年 9 月 18 日起，自然人第 2 戶購屋貸款最高 7 成，不得有寬限期；名下已有 2 戶以上房貸者最高 3 成，同樣不得有寬限期。',
-        '利率參考：約 2.9%–3%，依銀行核定；試算預設 3.00%，可自由調整。']}
+        '利率參考：約 3% 起，依銀行核定；試算預設 3.00%，可自由調整。']},
+    second:{short:'自然人第 2 戶',sub:'名下已有 1 戶房貸',full:'自然人第 2 戶（名下已有 1 戶房貸）',tag:'約 3% 起，依銀行核定',
+      seg:[{to:1e9,r:3.00,l:'年利率'}],noGrace:true,
+      desc:['央行已於 115 年 12 月 17 日理監事會決議刪除自然人第 2 戶貸款成數上限，實際成數依銀行核定，不得有寬限期；名下已有 2 戶以上房貸者最高 4 成，同樣不得有寬限期。',
+        '利率參考：約 3% 起，依銀行核定；試算預設 3.00%，可自由調整。']}
   }
 };
 var COPY={
   neutral:'實際以個案契約及承辦銀行規定為準',
+  amtDisclaimer:'本頁金額僅供參考，實際以買賣契約為準',
   foot:'本看板為購屋流程一般說明，法規、利率與稅率以主管機關及銀行最新公告為準，實際權利義務以您簽訂之買賣契約及銀行核定條件為準。各項金額、成數、日期因個案而異，請以您的付款明細表與承辦人員說明為準。資料查證日：',
   footLocked:'本連結內容由顧問建立並已鎖定，如需修改請聯繫您的專屬顧問。',
   demoBanner:'本頁為示意資料，非真實客戶。<br>業務請由此進入後台，填寫客戶資料並產生專屬連結。',
@@ -756,6 +759,7 @@ function step2(d,st){
     return '<li class="'+(r.ty==='b'?'loan':'')+'"><div class="nm">'+esc(r.nm)+(r.ty==='g'&&r.nm!=='工程期款'?'<span class="tg">工程期款</span>':'')+'<span class="pc num">'+pcs(r.pc)+'</span>'+''+(r.abs?' <span class="pill pill-abs">'+Z.absTag+'</span>':'')+'</div><div class="am num">'+wan(r.amt)+'</div><div class="ds">'+ds+'<span class="ntv num">'+nt(r.amt)+'</span></div></li>'}).join('')+'</ol>'+
   '<div class="sumrow"><span>自備款合計</span><b class="num">'+nt(C.own)+'（'+pct(C.own,d.t)+'）</b></div>'+
   '<div class="sumrow" style="margin-top:8px"><span>銀行貸款</span><b class="num">'+nt(C.loan)+'（'+pct(C.loan,d.t)+'）</b></div>'+
+  '<div class="amtref">'+COPY.amtDisclaimer+'</div>'+
   '<div class="note" data-note="wan">'+(m==='n'?Z.wanNoteN:Z.wanNoteP)+(d.s.some(function(r){return r.length>3})?Z.manNote:'')+'</div>'+
   '<div class="cc"><div class="sumrow"><span>'+Z.ccTitle+'</span><b class="num" data-out="cc">'+(C.ccT>0?nt(C.ccT):Z.ccEmpty)+'</b></div><div class="note">'+Z.ccNote+'</div></div></div>'+
   bankCard(d,'s2')+
@@ -782,7 +786,6 @@ function calcResult(d,c){
     '<div class="t lite"><div class="l">'+(g?'寬限期後每月應繳':'每月應繳')+'<br>（本息平均攤還）</div><div class="v num" data-out="am">'+comma(am[0].pay)+'<small>元</small></div><div class="s">第 '+am[0].from+'–'+am[0].to+' 月・'+am[0].rate+'%'+(am.length>1?'；之後依分段利率重算':'')+'</div></div></div>';
   h+='<div class="phases"><table><thead><tr><th>期間</th><th>利率</th><th>方式</th><th class="r">每月應繳</th></tr></thead><tbody>'+M.phases.map(function(x){return '<tr><td class="num">第 '+x.from+'–'+x.to+' 月</td><td class="num">'+x.rate+'%</td><td>'+(x.type==='io'?'只繳息':'本息攤還')+'</td><td class="r num" data-phase>'+comma(x.pay)+' 元</td></tr>'}).join('')+'</tbody></table></div>';
   h+='<div class="sumrow"><span>試算總利息</span><b class="num" data-out="ti">'+nt(M.totalInterest)+'</b></div>';
-  if(P.maxLtv&&d.t&&L/d.t*100>P.maxLtv+1e-9)h+='<div class="warnbox">本案預計貸款成數 '+pct(L,d.t)+'，高於此方案央行規定最高 7 成（約 '+nt(d.t*0.7)+'）；實際可貸金額依銀行核定。</div>';
   h+='<div class="note">※ 試算採本息平均攤還；分段利率於利率變動時，以剩餘本金、剩餘期數重新計算月付。金額四捨五入至元，僅供參考。'+CONFIG.rateNote+'</div><div class="note">'+CONFIG.cbcNote+'</div>';
   return h;
 }
@@ -842,7 +845,7 @@ function mountClient(root,d,key,opts){
   function persist(){if(!opts.state)save(key,st)}
   function panel(){return STEPS[st.step](d,st)}
   root.innerHTML='<div class="wrap">'+(opts.banner||'')+'<div class="cv"><aside class="side">'+viewOverview(d)+'</aside><main><div id="navslot">'+viewNav(st,d)+'</div><section class="panel" id="panel" role="tabpanel">'+panel()+'</section>'+
-    '<footer class="foot"><b>說明</b>　'+COPY.foot+CONFIG.checked+'。'+(opts.locked?'<br>'+COPY.footLocked:'')+'</footer></main></div></div>';
+    '<footer class="foot"><div class="amtref">'+COPY.amtDisclaimer+'</div><b>說明</b>　'+COPY.foot+CONFIG.checked+'。'+(opts.locked?'<br>'+COPY.footLocked:'')+'</footer></main></div></div>';
   setupPlan(root,d);
   function rePanel(anim){var pn=root.querySelector('#panel');pn.innerHTML=panel();if(anim){pn.classList.remove('enter');void pn.offsetWidth;pn.classList.add('enter')}root.querySelector('#navslot').innerHTML=viewNav(st,d)}
   root.onclick=function(e){
